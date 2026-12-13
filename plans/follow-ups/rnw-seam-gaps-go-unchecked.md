@@ -1,0 +1,31 @@
+# React Native Web seam gaps go unchecked
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-13, from branch `calummoore/native-sheets-reachable`, review round 2: the blocked wider fix of the finding that closing the multi-select's results threw on React Native Web.
+- **Location:**
+  - `src/primitives/reactNative.web.ts:68-90`: the seam's web exports of the seven namespace objects.
+  - Their types: `PlatformStatic`, `StyleSheetStatic`, `AccessibilityInfoStatic`, and `KeyboardStatic` at `src/primitives/types/platform.ts:32`, `:72`, `:107`, and `:135`. `AnimatedStatic` and `EasingStatic` at `src/primitives/types/animated.ts:112` and `:150`. `PanResponderStatic` at `src/primitives/types/gestures.ts:78`.
+  - `src/primitives/README.md:228-231`: the rule for a member that React Native Web lacks.
+  - `tests/unit/primitives.test.ts:34`: the existing test that the web and native seams export the same names.
+- **Reason:** The fix is a test for a class of defects, which only the user can approve.
+
+- **Terms:**
+  - **Seam:** `src/primitives/reactNative.ts` and its `.web` sibling, through which every component imports React Native.
+  - **DOM backend:** `src/primitives/dom`, which serves the seam's web build without React Native Web.
+  - **RNW route:** an app that draws with `react-native-web` applies the rule `resolveFirnaRnwFile` of `@firna/ui/rnw`, and Firna's shared code then runs against React Native Web.
+- **Background:** Shared code type-checks against the seam's own web types in `npm run typecheck:web`, but on the RNW route it runs against React Native Web 0.21. A member that the web types declare and React Native Web lacks therefore type-checks and then throws. `AccessibilityInfo.sendAccessibilityEvent` did this; the web types now make it optional, so that the web pass rejects an unguarded call, and `src/primitives/README.md` states the rule. A run-time comparison of the seam's namespace objects found one more gap, the value `Platform.isTV`, which no file outside `src/primitives` reads.
+- **Problem:** No check finds the next member that React Native Web lacks before shared code calls it.
+- **Impact if no action:** A new call to such a member can ship and throw on the RNW route, as the multi-select's close did before its fix.
+- **Root question:** How does the repository find a seam member that React Native Web lacks before shared code calls it?
+- **Options:**
+  - **A.** Add a case to `tests/unit/primitives.test.ts` that compares each namespace object of the seam (each export with a `Static` type in `src/primitives/reactNative.web.ts`) between the web types and `react-native-web` at run time. It fails on a member that React Native Web lacks and the types do not mark optional, unless an allowlist names it with its reason. Cost: an allowlist to keep, and a run-time import of `react-native-web` in the unit tests. Effort: Small.
+  - **B.** Keep the rule in `src/primitives/README.md`, and rely on review. Cost: the next gap depends on a reviewer. Effort: Small.
+- **Left out:** an RNW form of the seam that fills each member that React Native Web lacks. It fills only the gaps that someone already found, so it does not find the next one. `plans/follow-ups/rnw-host-refs-lack-published-methods.md` plans such a form for host methods.
+- **Wider fix:** A. It catches every member, not only the one that a caller remembered.
+- **Previous examples:** The release of the RNW route (`c1a1fb6` on `main`) fixed `setNativeProps` calls that type-checked and then threw on React Native Web.
+- **Related:**
+  - `plans/follow-ups/rnw-host-refs-lack-published-methods.md`: the same class for host instance methods.
+  - `plans/follow-ups/rnw-focus-glow-drops-resting-shadow.md`: its option C builds the same RNW form that **Left out** names.
+- **Recommendation:** A. It turns the rule into a check.
+- **Action:** decide after merge, because the option adds a test for a class of defects, which needs the user's approval.

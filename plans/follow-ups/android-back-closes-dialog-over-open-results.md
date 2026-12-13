@@ -20,6 +20,8 @@
 - **Left out:** a Back handler in each overlay: React Native gives Android Back only to the top `Modal`, so an inline overlay never receives it.
 - **Wider fix:** A. One stack then serves Escape, the escape gesture, and Back.
 - **Previous examples:** Commit `0bc2f7c` on the branch that added this item first sent the VoiceOver escape gesture straight to the sheet's close, with the same order problem. Its fix routed the gesture through the stack.
-- **Related:** `plans/follow-ups/refused-native-sheet-close-leaves-empty-modal.md`: both items change the native close routes in the same files, and this item's impact depends on a caller guard, which meets that defect on a native sheet.
+- **Related:**
+  - `plans/follow-ups/refused-native-sheet-close-leaves-empty-modal.md`: both items change the native close routes in the same files, and this item's impact depends on a caller guard, which meets that defect on a native sheet.
+  - `plans/follow-ups/native-anchored-overlays-ignore-escape-gesture.md`: its option C builds one native overlay host, which would own the Back route that this item changes.
 - **Recommendation:** A. It gives Back the order of Escape on web and of the escape gesture on iOS.
 - **Action:** fix after merge, apply A, because the order is older than the branch, and the fix belongs with the other native close routes.

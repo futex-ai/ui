@@ -22,6 +22,8 @@
 - **Left out:** calling the caller's `onClose` a second time: it cannot bring the sheet back.
 - **Wider fix:** C. It gives the sheet's visibility one owner on both platforms.
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/android-back-closes-dialog-over-open-results.md`: both items change the native close routes in `BottomSheetShell.tsx` and `WebModalFrame.tsx`. That item's impact depends on a caller guard, which meets this defect on a native sheet.
+- **Related:**
+  - `plans/follow-ups/android-back-closes-dialog-over-open-results.md`: both items change the native close routes in `BottomSheetShell.tsx` and `WebModalFrame.tsx`. That item's impact depends on a caller guard, which meets this defect on a native sheet.
+  - `plans/follow-ups/native-anchored-overlays-ignore-escape-gesture.md`: its option C builds one native overlay host, which would own the close routes that this item changes.
 - **Recommendation:** C. It removes the refused-close case for every route and matches web. A is the smaller fix when the callback timing must stay.
 - **Action:** decide after merge, because A and C have real trade-offs, and C is a breaking change of when `onClose` runs.

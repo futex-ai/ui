@@ -21,6 +21,9 @@
 - **Left out:** a document listener as on web: native has no document.
 - **Wider fix:** A. It closes the results for touch and keyboard alike.
 - **Previous examples:** None found.
-- **Related:** `plans/follow-ups/web-combobox-typing-does-not-reopen-results.md`: both items set when the results of the same search field open and close, on one platform each.
+- **Related:**
+  - `plans/follow-ups/web-combobox-typing-does-not-reopen-results.md`: both items set when the results of the same search field open and close, on one platform each.
+  - `plans/follow-ups/native-dropdown-hides-its-rows-from-voiceover.md`: option C here copies the `Modal` and the scrim of `DropdownPortal`, which hide the rows and the scrim from VoiceOver until that item is fixed.
+  - `plans/follow-ups/native-anchored-overlays-ignore-escape-gesture.md`: option C here adds one more native overlay `Modal`, which would need the escape gesture that that item gives the others.
 - **Recommendation:** A. A press elsewhere on the screen then also closes the results, through the blur of the field.
 - **Action:** fix after merge, apply A, because the behaviour is older than the branch, and the fix needs its own press handling.
