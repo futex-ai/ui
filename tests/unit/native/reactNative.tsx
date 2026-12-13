@@ -34,8 +34,23 @@ export const FlatList = "FlatList";
 export const Image = "Image";
 export const InputAccessoryView = "InputAccessoryView";
 export const KeyboardAvoidingView = "KeyboardAvoidingView";
-export const ScrollView = "ScrollView";
 export const View = "View";
+
+/** The ref handle of the stand-in `ScrollView`: its scroll methods do nothing. */
+const scrollHandle = {
+  flashScrollIndicators: () => undefined,
+  getScrollableNode: () => null,
+  scrollTo: () => undefined,
+  scrollToEnd: () => undefined,
+};
+
+export function ScrollView({
+  ref,
+  ...props
+}: HostProps & { ref?: Ref<typeof scrollHandle> }) {
+  useImperativeHandle(ref, () => scrollHandle, []);
+  return createElement("ScrollView", props);
+}
 
 export function Text({ accessible, ...props }: HostProps) {
   return createElement("Text", { ...props, accessible: accessible !== false });

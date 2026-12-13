@@ -180,32 +180,3 @@ export function elementNamed(root: TestInstance, name: string): TestInstance {
   }
   return found[0];
 }
-
-/**
- * The view that takes the VoiceOver escape gesture (a two-finger Z) with focus
- * on `element`. iOS asks the focused element to escape, then each view above
- * it in turn, and React Native handles it in the first view with
- * `onAccessibilityEscape`. Returns `null` when no view handles it.
- */
-export function escapeHandlerFor(element: TestInstance): TestInstance | null {
-  for (
-    let node: TestInstance | null = element;
-    node !== null;
-    node = node.parent
-  ) {
-    if (typeof node.props.onAccessibilityEscape === "function") {
-      return node;
-    }
-  }
-  return null;
-}
-
-/** Performs the escape gesture on `element`. Returns whether a view took it. */
-export async function escapeFrom(element: TestInstance): Promise<boolean> {
-  const handler = escapeHandlerFor(element);
-  if (handler === null) {
-    return false;
-  }
-  await fire(handler.props.onAccessibilityEscape);
-  return true;
-}

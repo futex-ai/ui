@@ -161,10 +161,12 @@ because the operating system already provides modality.
   a separate item, in both placements.
 - The VoiceOver escape gesture is a close request on native, under the same
   close policy as Escape.
-- On native, the escape gesture reaches the most recently opened overlay
-  first, as Escape does on web, wherever VoiceOver focus is in the dialog. Such
-  an overlay is the open result list of a combobox in the dialog, or a dialog
-  opened above it.
+- On native, the escape gesture from inside the open result list of a
+  combobox closes that list.
+- From elsewhere in a native dialog, the escape gesture first closes the most
+  recently opened combobox result list or dialog inside that dialog, as Escape
+  does on web. A list or dialog that opens in the same update as the dialog
+  around it counts as opened after it.
 - While a native bottom sheet can be dismissed, its backdrop is a button for
   screen readers. The caller can name it, and the default name is "Close".
 - Activating that button with a screen reader closes the sheet as a backdrop

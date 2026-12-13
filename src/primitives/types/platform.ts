@@ -113,9 +113,10 @@ export interface AccessibilityInfoStatic {
   announceForAccessibility(announcement: string): void;
   /**
    * Sends an accessibility event for a host component, such as `"focus"`,
-   * which moves the screen reader to it.
+   * which moves the screen reader to it. Native only: React Native Web 0.21
+   * lacks it, and so does the DOM backend, so call it with `?.`.
    */
-  sendAccessibilityEvent(
+  sendAccessibilityEvent?(
     target: unknown,
     eventType: "click" | "focus" | "viewHoverEnter" | "windowStateChange",
   ): void;

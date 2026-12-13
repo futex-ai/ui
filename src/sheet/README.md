@@ -88,10 +88,10 @@ field and button of the body as an item of its own. The grip is no item. The
 dimmed area is a button named by `backdropLabel` (default `"Close"`): a
 VoiceOver or TalkBack double tap on it closes the sheet as a backdrop tap
 does. The VoiceOver escape gesture (a two-finger Z) and the Android back
-button close the sheet too. The escape gesture first closes an overlay that
-opened above the sheet, such as the open results of a `ComboboxMultiSelect`,
-wherever VoiceOver is in the sheet. Native uses `accessibilityViewIsModal` for
-focus containment.
+button close the sheet too. The escape gesture first closes the open results
+of a `ComboboxMultiSelect` or a dialog inside the sheet, as the
+[native dialog rules](../../docs/protocol/web-overlays.md#native-dialogs) say.
+Native uses `accessibilityViewIsModal` for focus containment.
 
 Inside a `TouchSurface`, the dismiss control is a 44 by 44px target on both
 platforms, with no hit slop. Outside a touch surface it keeps its size. The

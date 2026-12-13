@@ -65,6 +65,30 @@ test("removing a buried layer leaves the stack order intact", () => {
   assert.equal(topEscapeLayer(), null);
 });
 
+test("a frame that registers after the overlays that opened inside it goes below them", () => {
+  const log: string[] = [];
+  const frame = trackedLayer(log, "frame");
+  const list = { onEscape: () => log.push("list"), parent: frame };
+  const confirm = { onEscape: () => log.push("confirm"), parent: frame };
+  const confirmList = {
+    onEscape: () => log.push("confirm list"),
+    parent: confirm,
+  };
+
+  // In one render commit, React registers the inner overlays first.
+  pushEscapeLayer(list);
+  pushEscapeLayer(confirmList);
+  pushEscapeLayer(confirm);
+  pushEscapeLayer(frame);
+
+  // Each Escape closes the top layer, which then leaves the stack.
+  for (let top = topEscapeLayer(); top !== null; top = topEscapeLayer()) {
+    dispatchEscape();
+    removeEscapeLayer(top);
+  }
+  assert.deepEqual(log, ["confirm list", "confirm", "list", "frame"]);
+});
+
 test("removing an unknown layer is harmless", () => {
   const log: string[] = [];
   const known = trackedLayer(log, "known");

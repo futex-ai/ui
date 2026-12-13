@@ -60,9 +60,10 @@ button as items of their own. A press anywhere on the box focuses the search
 input, through a tap target behind the chips and the input that no screen
 reader reaches, because the input opens the results when it takes focus. While
 the results are open, the VoiceOver escape gesture closes them and moves
-VoiceOver back to the search input. The gesture does so from the control, and
-from anywhere in a `WebModalFrame` or `Sheet` around it. While the results are
-closed, the gesture passes on to the dialog or sheet around the control. The
+VoiceOver back to the search input. From elsewhere in a `WebModalFrame` or
+`Sheet` around the control, the gesture closes the most recently opened
+results first. While the results are closed, the gesture passes on to the
+dialog or sheet around the control. The
 search input keeps its focus after a close, so typing in it, or pressing it,
 opens the results again.
 

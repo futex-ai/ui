@@ -7,16 +7,13 @@ import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 
 import { createElement } from "react";
-import type { ReactElement } from "react";
-import type { TestInstance } from "test-renderer";
 
 import { sheetCloseRequests } from "./native/gorhomBottomSheet";
+import { escapeFrom, escapeHandlerFor } from "./native/nativeGestures";
 import {
   accessibilityItems,
   cleanupNative,
   elementNamed,
-  escapeFrom,
-  escapeHandlerFor,
   fire,
   openModal,
   renderNative,
@@ -27,8 +24,6 @@ import { Pressable, Text } from "./native/reactNative";
 resolveNativeStandIns();
 const { Sheet } = await import("../../src/sheet/Sheet");
 const { WebModalFrame } = await import("../../src/modal/WebModalFrame");
-const { ComboboxMultiSelect } =
-  await import("../../src/dropdown/ComboboxMultiSelect");
 
 afterEach(cleanupNative);
 
@@ -159,68 +154,3 @@ test("the escape gesture closes a native centred dialog unless its close is held
   assert.equal(await escapeFrom(body), true);
   assert.equal(held.closes, 0);
 });
-
-/** A form with a chip multi-select and a Save button after it. */
-function ownersForm() {
-  return [
-    createElement(ComboboxMultiSelect, {
-      key: "owners",
-      label: "Owners",
-      onChange: noop,
-      options: [
-        { label: "Alpha", value: "a" },
-        { label: "Gamma", value: "c" },
-      ],
-      values: [],
-    }),
-    button("Save"),
-  ];
-}
-
-const frames: {
-  frame: string;
-  render: (onClose: () => void) => ReactElement;
-}[] = [
-  {
-    frame: "sheet",
-    render: (onClose) =>
-      createElement(Sheet, {
-        children: ownersForm(),
-        label: "Owners",
-        onClose,
-        open: true,
-      }),
-  },
-  {
-    frame: "centred dialog",
-    render: (onClose) =>
-      createElement(WebModalFrame, {
-        children: ownersForm(),
-        onClose,
-        title: "Owners",
-      }),
-  },
-];
-
-function showsResult(root: TestInstance, name: string): boolean {
-  return (
-    root.queryAll((node) => node.props.accessibilityLabel === name).length > 0
-  );
-}
-
-for (const { frame, render } of frames) {
-  test(`the escape gesture in a native ${frame} closes open results first, wherever VoiceOver is`, async () => {
-    const counter = closeCounter();
-    const { container } = await renderNative(render(counter.onClose));
-    await fire(elementNamed(container, "Search to add...").props.onFocus);
-    assert.equal(showsResult(container, "Gamma"), true);
-    const save = elementNamed(container, "Save");
-
-    assert.equal(await escapeFrom(save), true);
-    assert.equal(showsResult(container, "Gamma"), false);
-    assert.equal(counter.closes, 0);
-
-    assert.equal(await escapeFrom(save), true);
-    assert.equal(counter.closes, 1);
-  });
-}

@@ -1,7 +1,8 @@
 /**
- * The native menu sheets as VoiceOver reaches them: `InlineMenu`,
- * `ResponsiveMenu`, and `ResponsivePopover`, each of which opens a `Sheet`.
- * They render their native builds over the stand-ins in `./native/`.
+ * The native sheets that a component opens for its caller, as VoiceOver
+ * reaches them: the menu sheets of `InlineMenu`, `ResponsiveMenu`,
+ * `ResponsivePopover`, and `ContextMenu`, and the wheel date sheet. They
+ * render their native builds over the stand-ins in `./native/`.
  */
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
@@ -24,6 +25,8 @@ const { InlineMenu } = await import("../../src/popover/InlineMenu");
 const { ResponsiveMenu } = await import("../../src/popover/ResponsiveMenu");
 const { ResponsivePopover } =
   await import("../../src/popover/ResponsivePopover");
+const { ContextMenu } = await import("../../src/popover/ContextMenu");
+const { DatePickerOverlay } = await import("../../src/date/DatePickerOverlay");
 const { TouchSurface } = await import("../../src/touchSurface");
 
 afterEach(cleanupNative);
@@ -76,6 +79,17 @@ const menuCases = [
     }),
   },
   {
+    component: "ContextMenu",
+    element: createElement(ContextMenu, {
+      accessibilityLabel: "Period",
+      backdropLabel: "Close the period menu",
+      entries: [periodRow],
+      onClose: noop,
+      open: true,
+      point: null,
+    }),
+  },
+  {
     component: "ResponsivePopover",
     element: createElement(ResponsivePopover, {
       anchorRef: createRef<View>(),
@@ -105,3 +119,22 @@ for (const { component, element } of menuCases) {
     ]);
   });
 }
+
+test("the wheel date sheet names its backdrop after the field", async () => {
+  const { container } = await renderNative(
+    createElement(DatePickerOverlay, {
+      anchorRef: createRef<View>(),
+      label: "Due date",
+      onClose: noop,
+      onSelect: noop,
+      today: "2026-12-13",
+      value: "2026-12-13",
+      variant: "wheel",
+    }),
+  );
+
+  assert.deepEqual(accessibilityItems(openModal(container))[0], {
+    name: "Close Due date",
+    role: "button",
+  });
+});

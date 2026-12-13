@@ -19,9 +19,9 @@
  *   grip is no item either (`SheetScreenReaderParts.tsx`).
  * - Android Back and a press on the dimmed area close the sheet through one
  *   path, the animated close of a backdrop tap, and only while the sheet is
- *   dismissible. The VoiceOver escape gesture (a two-finger Z) goes first to
- *   the most recently opened overlay, such as the open results of a
- *   combobox in the sheet, and then closes the sheet through the same path.
+ *   dismissible. The VoiceOver escape gesture (a two-finger Z) first closes
+ *   the most recently opened combobox results or dialog inside the sheet,
+ *   then the sheet through the same path (`escapeGesture.ts`).
  */
 import BottomSheet, {
   BottomSheetBackdrop,
@@ -35,7 +35,11 @@ import { Modal, StyleSheet } from "../primitives/reactNative";
 import type { StyleProp, ViewStyle } from "../primitives/reactNative";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
-import { escapeGestureProps, useEscapeLayer } from "../escapeGesture";
+import {
+  EscapeLayerParent,
+  escapeGestureProps,
+  useEscapeLayer,
+} from "../escapeGesture";
 import { dispatchEscape } from "../escapeLayer";
 import type { SharedUiTheme } from "../theme";
 import { useSharedUiTheme } from "../theme";
@@ -116,9 +120,9 @@ export function BottomSheetShell({
       sheetRef?.current?.close();
     }
   }, [dismissible, sheetRef]);
-  // While open, the sheet is a layer of the escape stack, so its escape
-  // gesture reaches an overlay opened above it first.
-  useEscapeLayer(open ? requestDismiss : undefined);
+  // While open, the sheet is a layer of the escape stack, and the overlays
+  // inside it stay above it, so its escape gesture closes them first.
+  const escapeLayer = useEscapeLayer(open ? requestDismiss : undefined);
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -154,51 +158,56 @@ export function BottomSheetShell({
         {...escapeGestureProps(dispatchEscape)}
         style={styles.flex}
       >
-        {dismissible ? (
-          <SheetBackdropButton label={backdropLabel} onClose={requestDismiss} />
-        ) : null}
-        <BottomSheet
-          // gorhom makes the content view one accessibility element named
-          // "Bottom Sheet", which hides every item inside it from VoiceOver.
-          accessibilityLabel={null}
-          accessibilityRole={null}
-          accessible={false}
-          backdropComponent={renderBackdrop}
-          backgroundStyle={styles.background}
-          enableDynamicSizing
-          enablePanDownToClose={dismissible}
-          handleComponent={SheetGrip}
-          handleIndicatorStyle={styles.handleIndicator}
-          index={0}
-          maxDynamicContentSize={maxHeight}
-          onClose={() => onCloseRef.current()}
-          ref={sheetRef}
-        >
-          {scroll ? (
-            <BottomSheetScrollView
-              accessibilityLabel={label}
-              accessibilityViewIsModal
-              contentContainerStyle={nativeStyle([
-                styles.content,
-                contentContainerStyle,
-              ])}
-            >
-              {header}
-              {children}
-              {footer}
-            </BottomSheetScrollView>
-          ) : (
-            <BottomSheetView
-              accessibilityLabel={label}
-              accessibilityViewIsModal
-              style={nativeStyle([styles.content, contentContainerStyle])}
-            >
-              {header}
-              {children}
-              {footer}
-            </BottomSheetView>
-          )}
-        </BottomSheet>
+        <EscapeLayerParent value={escapeLayer}>
+          {dismissible ? (
+            <SheetBackdropButton
+              label={backdropLabel}
+              onClose={requestDismiss}
+            />
+          ) : null}
+          <BottomSheet
+            // gorhom makes the content view one accessibility element named
+            // "Bottom Sheet", which hides every item inside it from VoiceOver.
+            accessibilityLabel={null}
+            accessibilityRole={null}
+            accessible={false}
+            backdropComponent={renderBackdrop}
+            backgroundStyle={styles.background}
+            enableDynamicSizing
+            enablePanDownToClose={dismissible}
+            handleComponent={SheetGrip}
+            handleIndicatorStyle={styles.handleIndicator}
+            index={0}
+            maxDynamicContentSize={maxHeight}
+            onClose={() => onCloseRef.current()}
+            ref={sheetRef}
+          >
+            {scroll ? (
+              <BottomSheetScrollView
+                accessibilityLabel={label}
+                accessibilityViewIsModal
+                contentContainerStyle={nativeStyle([
+                  styles.content,
+                  contentContainerStyle,
+                ])}
+              >
+                {header}
+                {children}
+                {footer}
+              </BottomSheetScrollView>
+            ) : (
+              <BottomSheetView
+                accessibilityLabel={label}
+                accessibilityViewIsModal
+                style={nativeStyle([styles.content, contentContainerStyle])}
+              >
+                {header}
+                {children}
+                {footer}
+              </BottomSheetView>
+            )}
+          </BottomSheet>
+        </EscapeLayerParent>
       </GestureHandlerRootView>
     </Modal>
   );

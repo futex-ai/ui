@@ -63,13 +63,13 @@ export function useComboboxMultiSelectState({
   /**
    * Closes the results and moves the screen reader to the search field, as
    * the result row that it may read unmounts. A web screen reader follows DOM
-   * focus, which stays in the field, so the web ignores the event.
+   * focus, which stays in the field, and neither web renderer has the event.
    */
   const closeResults = useCallback(() => {
     setOpen(false);
     const input = inputRef.current;
     if (input) {
-      AccessibilityInfo.sendAccessibilityEvent(input, "focus");
+      AccessibilityInfo.sendAccessibilityEvent?.(input, "focus");
     }
   }, []);
   useEffect(() => {

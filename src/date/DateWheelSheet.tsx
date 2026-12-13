@@ -38,6 +38,9 @@ export function DateWheelSheet({
 
   return (
     <WebModalFrame
+      // Native: the dimmed area's screen-reader name, as the native calendar
+      // sheet names its backdrop. The web backdrop has no name.
+      backdropLabel={label ? `Close ${label}` : "Close date picker"}
       footer={
         <>
           <Pressable

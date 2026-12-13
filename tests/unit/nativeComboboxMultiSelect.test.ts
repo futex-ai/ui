@@ -1,6 +1,6 @@
 /**
- * The native `ComboboxMultiSelect` as VoiceOver reaches it. It renders its
- * native build over the stand-ins in `./native/`.
+ * The native `ComboboxMultiSelect` as VoiceOver and a touch reach it. It
+ * renders its native build over the stand-ins in `./native/`.
  */
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
@@ -8,12 +8,11 @@ import { afterEach, test } from "node:test";
 import { createElement } from "react";
 import type { TestInstance } from "test-renderer";
 
+import { escapeFrom, escapeHandlerFor, tapOn } from "./native/nativeGestures";
 import {
   accessibilityItems,
   cleanupNative,
   elementNamed,
-  escapeFrom,
-  escapeHandlerFor,
   fire,
   renderNative,
   resolveNativeStandIns,
@@ -30,16 +29,18 @@ const { ComboboxMultiSelect } =
 
 afterEach(cleanupNative);
 
-const owners = createElement(ComboboxMultiSelect, {
-  label: "Owners",
-  onChange: () => undefined,
-  options: [
-    { label: "Alpha", value: "a" },
-    { label: "Beta", value: "b" },
-    { label: "Gamma", value: "c" },
-  ],
-  values: ["a", "b"],
-});
+function owners(onChange: (values: string[]) => void = () => undefined) {
+  return createElement(ComboboxMultiSelect, {
+    label: "Owners",
+    onChange,
+    options: [
+      { label: "Alpha", value: "a" },
+      { label: "Beta", value: "b" },
+      { label: "Gamma", value: "c" },
+    ],
+    values: ["a", "b"],
+  });
+}
 
 /** The one view that opens the results on a press and that VoiceOver never reaches. */
 function hiddenTapTarget(root: TestInstance): TestInstance {
@@ -60,7 +61,7 @@ function showsResult(root: TestInstance, name: string): boolean {
 }
 
 test("the native multi-select shows VoiceOver its search field and each Remove button", async () => {
-  const { container } = await renderNative(owners);
+  const { container } = await renderNative(owners());
 
   assert.deepEqual(accessibilityItems(container), [
     { name: "Owners" },
@@ -72,8 +73,31 @@ test("the native multi-select shows VoiceOver its search field and each Remove b
   ]);
 });
 
+test("a tap reaches each Remove button and the field, and a chip's text passes it to the box", async () => {
+  const changes: string[][] = [];
+  const { container } = await renderNative(
+    owners((values) => changes.push(values)),
+  );
+  const views = new Map([
+    [elementNamed(container, "Remove Alpha"), "Remove Alpha"],
+    [elementNamed(container, "Search to add..."), "the search field"],
+    [hiddenTapTarget(container), "the box's tap target"],
+  ]);
+  /** The view that takes a tap in the middle of the element named `name`. */
+  const landing = (name: string) => {
+    const view = tapOn(container, elementNamed(container, name));
+    return view === null ? "nothing" : (views.get(view) ?? "another view");
+  };
+
+  assert.equal(landing("Remove Alpha"), "Remove Alpha");
+  assert.equal(landing("Search to add..."), "the search field");
+  assert.equal(landing("Alpha"), "the box's tap target");
+  await fire(elementNamed(container, "Remove Alpha").props.onPress);
+  assert.deepEqual(changes, [["b"]]);
+});
+
 test("a press on the box focuses the search field; the escape gesture closes the results and returns VoiceOver there", async () => {
-  const { container } = await renderNative(owners);
+  const { container } = await renderNative(owners());
   const field = elementNamed(container, "Search to add...");
   // While the results are closed, the gesture passes on to the form.
   assert.equal(await escapeFrom(field), false);
@@ -83,10 +107,6 @@ test("a press on the box focuses the search field; the escape gesture closes the
   const target = hiddenTapTarget(container);
   assert.equal(target.props.importantForAccessibility, "no-hide-descendants");
   assert.equal(target.props.focusable, false);
-  // A press on a chip's text reaches the tap target behind the chip.
-  const chipText = elementNamed(container, "Alpha");
-  assert.equal(chipText.props.pointerEvents, "none");
-  assert.equal(chipText.parent?.props.pointerEvents, "box-none");
   await fire(target.props.onPress);
   assert.equal(focusedTextInput()?.props.placeholder, "Search to add...");
   assert.equal(showsResult(container, "Gamma"), true);
@@ -108,7 +128,7 @@ test("a press on the box focuses the search field; the escape gesture closes the
 });
 
 test("after the escape gesture, typing, a press on the field, or a press on the box opens the results again", async () => {
-  const { container } = await renderNative(owners);
+  const { container } = await renderNative(owners());
   const field = elementNamed(container, "Search to add...");
   await fire(hiddenTapTarget(container).props.onPress);
   // The field keeps its focus through each close.

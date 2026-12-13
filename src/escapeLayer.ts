@@ -20,22 +20,47 @@
  * Escape handlers in the host app do not also fire. An open overlay owns Escape.
  *
  * Native has no document listener. Its dialogs, sheets, and combobox results
- * push layers too, and a native dialog sends the VoiceOver escape gesture to
- * {@link dispatchEscape} (`escapeGesture.ts`).
+ * push layers too, each with the layer of its frame as `parent`, and a native
+ * dialog sends the VoiceOver escape gesture to {@link dispatchEscape}
+ * (`escapeGesture.ts`).
  */
 
 export type EscapeLayer = {
   /** Invoked when Escape fires while this layer is the top of the stack. */
   onEscape: () => void;
+  /**
+   * The layer of the overlay that this one opened inside, if it gave one. A
+   * layer goes below each open layer that opened inside it. So an overlay
+   * that opens in the same render commit as its frame still sits above the
+   * frame, although React registers the inner overlay first.
+   */
+  parent?: EscapeLayer;
 };
 
 const layers: EscapeLayer[] = [];
 let listening = false;
 
-/** Registers a layer as the new top of the stack. */
+/**
+ * Registers a layer as the new top of the stack, or below the lowest open
+ * layer that opened inside it.
+ */
 export function pushEscapeLayer(layer: EscapeLayer): void {
-  layers.push(layer);
+  const inner = layers.findIndex((open) => opensInside(open, layer));
+  if (inner === -1) {
+    layers.push(layer);
+  } else {
+    layers.splice(inner, 0, layer);
+  }
   startListening();
+}
+
+function opensInside(layer: EscapeLayer, outer: EscapeLayer): boolean {
+  for (let parent = layer.parent; parent; parent = parent.parent) {
+    if (parent === outer) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /** Removes a previously pushed layer, wherever it now sits in the stack. */

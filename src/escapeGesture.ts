@@ -3,14 +3,17 @@
  *
  * iOS offers the gesture to the focused element and then to each view above
  * it, and React Native runs the `onAccessibilityEscape` of the first view that
- * has one. A native frame or overlay joins the shared escape-layer stack of
- * `escapeLayer.ts` while it is open, and a frame's handler sends the gesture to
- * the top layer. So the most recently opened overlay closes first, as Escape
- * does on web, wherever VoiceOver focus is in the frame.
+ * has one. A native dialog or bottom sheet and the open results of a native
+ * combobox join the shared escape-layer stack of `escapeLayer.ts`:
+ * - From inside the open results, the gesture closes those results.
+ * - From elsewhere in a dialog or sheet, the gesture goes to the top layer:
+ *   the most recently opened results or dialog inside it, else the dialog or
+ *   sheet itself, as Escape does on web.
  */
-import { useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef } from "react";
 
 import { pushEscapeLayer, removeEscapeLayer } from "./escapeLayer";
+import type { EscapeLayer } from "./escapeLayer";
 
 /** Props for a native view that takes the escape gesture. */
 export type EscapeGestureProps = {
@@ -35,21 +38,36 @@ export function escapeGestureProps(
     : { collapsable: false, onAccessibilityEscape: onEscape };
 }
 
+const EscapeParentContext = createContext<EscapeLayer | undefined>(undefined);
+
 /**
- * Holds an escape layer on the stack while `onEscape` is given, so that the
- * escape gesture of a frame reaches the most recently opened overlay first.
- * The layer calls the latest `onEscape`.
+ * Gives the overlays inside a native dialog or sheet its escape layer as
+ * their parent, so that they stay above it on the stack.
  */
-export function useEscapeLayer(onEscape: (() => void) | undefined): void {
+export const EscapeLayerParent = EscapeParentContext.Provider;
+
+/**
+ * Holds an escape layer on the stack while `onEscape` is given, as a child of
+ * the nearest {@link EscapeLayerParent}. The layer calls the latest
+ * `onEscape`. Returns the layer, for a frame to give its overlays.
+ */
+export function useEscapeLayer(
+  onEscape: (() => void) | undefined,
+): EscapeLayer {
+  const parent = useContext(EscapeParentContext);
   const onEscapeRef = useRef(onEscape);
   onEscapeRef.current = onEscape;
+  const layer = useMemo<EscapeLayer>(
+    () => ({ onEscape: () => onEscapeRef.current?.(), parent }),
+    [parent],
+  );
   const active = onEscape !== undefined;
   useEffect(() => {
     if (!active) {
       return;
     }
-    const layer = { onEscape: () => onEscapeRef.current?.() };
     pushEscapeLayer(layer);
     return () => removeEscapeLayer(layer);
-  }, [active]);
+  }, [active, layer]);
+  return layer;
 }
