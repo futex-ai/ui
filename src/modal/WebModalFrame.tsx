@@ -15,6 +15,8 @@
  *
  * `accessibilityViewIsModal` confines assistive tech to the surface (works
  * natively, unlike RNW — hence the web frame's manual `inert` focus trap).
+ * The VoiceOver escape gesture closes both placements under the same policy
+ * as Android back.
  */
 import { useCallback, useMemo, useRef } from "react";
 import {
@@ -40,6 +42,7 @@ import type { WebModalCloseSource } from "./webModalModel";
 
 export function WebModalFrame({
   accessibilityLabel,
+  backdropLabel,
   body,
   children,
   closeDisabled = false,
@@ -72,6 +75,7 @@ export function WebModalFrame({
 
   const policy = { closeDisabled, dismissible };
   const canDismiss = webModalCanClose(policy, "backdrop");
+  const canEscape = webModalCanClose(policy, "escape");
   const content = body ?? children;
 
   // Close button / Android back animate the sheet down (gorhom's `onClose` then
@@ -119,6 +123,7 @@ export function WebModalFrame({
     // the shared shell; the modal only injects its own chrome (header/footer).
     return (
       <BottomSheetShell
+        backdropLabel={backdropLabel}
         dismissible={canDismiss}
         footer={footerBlock}
         header={header}
@@ -157,6 +162,11 @@ export function WebModalFrame({
         <View
           accessibilityLabel={accessibilityLabel ?? title}
           accessibilityViewIsModal
+          // iOS offers the escape gesture to the focused element and then to
+          // each view above it, and this view holds every item of the dialog.
+          onAccessibilityEscape={
+            canEscape ? () => requestClose("escape") : undefined
+          }
           style={[
             styles.surface,
             { maxWidth: webModalMaxWidth(size) },

@@ -15,6 +15,12 @@ export type SheetContentState = {
 };
 
 export type SheetProps = {
+  /**
+   * Native: screen-reader name of the dimmed area behind the sheet, a button
+   * that closes it. Default `"Close"`. The web backdrop stays out of the
+   * accessibility tree, as Escape and the close control close the sheet.
+   */
+  backdropLabel?: string;
   /** Body: a node, or a render function given `{ close, maxHeight }`. */
   children: ReactNode | ((state: SheetContentState) => ReactNode);
   /** Text for the header dismiss control. Native; default `"Cancel"`. */
@@ -28,7 +34,10 @@ export type SheetProps = {
   label: string;
   /** Cap on the body height; also clamped to ~70% of the viewport. */
   maxHeight?: number;
-  /** Dismiss: backdrop tap, pan-down, Android back, or the header control. */
+  /**
+   * Dismiss: backdrop tap, pan-down, Android back, the VoiceOver escape
+   * gesture, or the header control.
+   */
   onClose: () => void;
   /** Controlled open state. */
   open: boolean;

@@ -10,7 +10,7 @@ sheet. It is cross-platform via the file-resolution seam:
   gesture-driven native sheet (drag/flick to dismiss, spring motion, a backdrop
   that dims with the drag, content-sized height); `placement="center"` is a plain
   centered dialog. `accessibilityViewIsModal` provides focus containment, and the
-  Android hardware-back button is handled.
+  Android hardware-back button and the VoiceOver escape gesture are handled.
 
 Both platforms share the prop contract in `types.ts` and the pure
 close-policy/size helpers in `webModalModel.ts`, so the caller seam is identical
@@ -45,8 +45,13 @@ though it is now cross-platform.
   controls such as date-wheel columns own their scrolling gestures.
 - Support a centered dialog (`placement="center"`, the default) or a bottom
   sheet (`placement="bottom-sheet"`) pinned full-width to the viewport bottom.
-- Expose named dialog semantics and a labelled close control. Keep the backdrop
-  out of the tab order and the accessibility tree.
+- Expose named dialog semantics, a heading title, and a labelled close
+  control. Keep the web backdrop and the native centered backdrop out of the
+  tab order and the accessibility tree.
+- On a native bottom sheet, let a screen reader reach each title, field, and
+  button as an item of its own. While the frame is dismissible, make the dimmed
+  area a screen-reader button named by `backdropLabel` (default `"Close"`); while
+  it is not, keep the dimmed area out of the accessibility tree.
   On web, the close button shows a focus-visible ring according to the theme's
   `focusIndicator`, overridable with the frame's `focusIndicator` prop.
 - Name the dialog by its title, or by `accessibilityLabel` when the name must
@@ -56,9 +61,10 @@ though it is now cross-platform.
 - Render the caller's `headerActions` in the header row, directly left of the
   close button, on web and native. Provide `WebModalHeaderButton`, which draws
   the close button too, so caller actions match it.
-- Apply close policy to Escape, backdrop presses, the close button, and close
-  requests. Route Escape to the topmost overlay only, including dropdowns and
-  popovers opened inside the top dialog.
+- Apply close policy to Escape, backdrop presses, the close button, close
+  requests, and on native to Android back and the VoiceOver escape gesture.
+  Route Escape to the topmost overlay only, including dropdowns and popovers
+  opened inside the top dialog.
 - Define modal layer tokens so nested dropdowns and comboboxes render above
   modal content while ordinary page content stays underneath the modal.
 
@@ -99,7 +105,8 @@ import { WebModalFrame } from "@firna/ui/modal";
 
 Use `dismissible={false}` when Escape/backdrop should not close the modal, and
 `closeDisabled` while a submit is in flight. Pass `placement="bottom-sheet"` for
-a bottom-pinned mobile-web sheet.
+a bottom-pinned mobile-web sheet. On a native bottom sheet, `backdropLabel` names
+the dimmed area for screen readers, for example `"Close Invite teammate"`.
 
 Pass `initialFocusRef` (web-only) to override where focus lands on open. Reach
 for it when the first focusable caller control is the wrong landing spot, such

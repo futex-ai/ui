@@ -13,6 +13,7 @@ import type { InlineMenuProps } from "./inlineMenuModel";
 
 export function InlineMenu({
   activeId,
+  backdropLabel,
   children,
   closeOnSelect,
   dismissLabel,
@@ -34,6 +35,7 @@ export function InlineMenu({
       {children}
       <MenuSheet
         activeId={activeId}
+        backdropLabel={backdropLabel}
         dismissLabel={dismissLabel}
         entries={menuEntries}
         highlightVariant={highlightVariant}

@@ -55,6 +55,14 @@ active border while falling back to the browser's default focus outline, or
 `focusIndicator="none"` to drop the glow, the outline, and the active border
 when the surrounding surface shows focus itself.
 
+On native, a screen reader reaches the search input and each chip's Remove
+button as items of their own. A press anywhere on the box focuses the search
+input, through a tap target behind the chips and the input that no screen
+reader reaches, because the input opens the results when it takes focus. While
+the results are open, the VoiceOver escape gesture closes them and moves
+VoiceOver back to the search input. While they are closed, the gesture passes
+on to the dialog or sheet around the control.
+
 Override the ⓘ glyph with `labelInfoIcon` and its accessible name with
 `labelInfoLabel` (defaults to `More information about {label}`); `labelInfo` needs
 a `label` to anchor the button (a dev-warned no-op otherwise). For the bare,

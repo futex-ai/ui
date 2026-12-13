@@ -146,6 +146,9 @@ export const AccessibilityInfo: AccessibilityInfoStatic = {
       reducedMotionQuery != null ? reducedMotionQuery.matches : true,
     ),
   isScreenReaderEnabled: () => Promise.resolve(true),
+  // A web screen reader follows DOM focus, which a component moves with the
+  // element's own `focus()`.
+  sendAccessibilityEvent() {},
 };
 
 /**

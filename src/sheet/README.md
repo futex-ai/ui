@@ -55,32 +55,42 @@ const [open, setOpen] = useState(false);
 ```
 
 The sheet is **controlled**: pass `open` and handle `onClose` (backdrop tap,
-pan-down, Android back, or the header dismiss control). The `children` body may
-be a plain node or a `({ close, maxHeight }) => node` render function, where
-`close` animates the sheet down and `maxHeight` is the body height available
-before the content scrolls.
+pan-down, Android back, the VoiceOver escape gesture, or the header dismiss
+control). The `children` body may be a plain node or a
+`({ close, maxHeight }) => node` render function, where `close` animates the
+sheet down and `maxHeight` is the body height available before the content
+scrolls.
 
 ## Props
 
-| Prop           | Platform | Notes                                                  |
-| -------------- | -------- | ------------------------------------------------------ |
-| `open`         | both     | Controlled visibility.                                 |
-| `onClose`      | both     | Backdrop / pan-down / Android-back / dismiss control.  |
-| `label`        | both     | Accessible name (required); default visible title.     |
-| `title`        | both     | Visible title when it should differ from `label`.      |
-| `children`     | both     | Node or `({ close, maxHeight }) => node`.              |
-| `maxHeight`    | both     | Body cap; also clamped to ~70% of the viewport.        |
-| `dismissLabel` | both     | Dismiss control text; on web the close button's name.  |
-| `hideHeader`   | native   | Hide the header row (the grip stays). Default `false`. |
+| Prop            | Platform | Notes                                                          |
+| --------------- | -------- | -------------------------------------------------------------- |
+| `open`          | both     | Controlled visibility.                                         |
+| `onClose`       | both     | Backdrop / pan-down / Android-back / escape / dismiss control. |
+| `label`         | both     | Accessible name (required); default visible title.             |
+| `title`         | both     | Visible title when it should differ from `label`.              |
+| `children`      | both     | Node or `({ close, maxHeight }) => node`.                      |
+| `maxHeight`     | both     | Body cap; also clamped to ~70% of the viewport.                |
+| `dismissLabel`  | both     | Dismiss control text; on web the close button's name.          |
+| `hideHeader`    | native   | Hide the header row (the grip stays). Default `false`.         |
+| `backdropLabel` | native   | Screen-reader name of the dimmed area. Default `"Close"`.      |
 
 ## Accessibility
 
 The surface is a modal dialog named by `label` (WCAG 4.1.2), on web as on
-native, also when a different `title` shows. Native uses
-`accessibilityViewIsModal` for focus containment and closes on the Android back
-button; web inherits the modal frame's focus trap, focus restore, and
-escape-layer dismissal, so a dropdown or combobox opened inside the sheet
-consumes Escape first and only the top-most overlay closes.
+native, also when a different `title` shows. The visible title is a heading.
+Web inherits the modal frame's focus trap, focus restore, and escape-layer
+dismissal, so a dropdown or combobox opened inside the sheet consumes Escape
+first and only the top-most overlay closes.
+
+On native, a screen reader reaches the title, the dismiss control, and each
+field and button of the body as an item of its own. The dimmed area is a
+button named by `backdropLabel` (default `"Close"`): a VoiceOver or TalkBack
+double tap on it closes the sheet as a backdrop tap does. The VoiceOver escape
+gesture (a two-finger Z) and the Android back button close the sheet too. A
+control inside the sheet that takes the escape gesture first, such as the open
+results of a `ComboboxMultiSelect`, keeps it. Native uses
+`accessibilityViewIsModal` for focus containment.
 
 Inside a `TouchSurface`, the dismiss control is a 44 by 44px target on both
 platforms, with no hit slop. Outside a touch surface it keeps its size. The
@@ -90,9 +100,11 @@ is a `Sheet` that marks its own touch surface.
 ## Development
 
 The web build is covered by the Storybook interaction and axe sweeps
-(`npm run test:browser`). The native gorhom sheet renders only on device, so
-exercise it in the `storybook-native/` Expo host after changing `Sheet.tsx` or
-`BottomSheetShell.tsx`:
+(`npm run test:browser`). The native build is covered by render tests that
+read its accessibility tree in Node, over stand-ins for React Native and
+gorhom (`tests/unit/nativeSheetAccessibility.test.ts`). The real gorhom sheet
+renders only on a device, so also exercise it in the `storybook-native/` Expo
+host after changing `Sheet.tsx` or `BottomSheetShell.tsx`:
 
 ```bash
 npm test

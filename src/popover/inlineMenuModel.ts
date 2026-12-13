@@ -35,6 +35,8 @@ export type InlineMenuProps = {
   activeId?: string | null;
   /** Web: the trigger edge that the menu lines up with. Default `"start"`. */
   align?: "end" | "start";
+  /** Native sheet: screen-reader name of the dimmed area. Default `"Close"`. */
+  backdropLabel?: string;
   /** The trigger. The menu draws next to it and leaves it out of outside presses. */
   children: ReactNode;
   /** Close after a selectable row runs. Defaults to `true`. */

@@ -10,6 +10,7 @@ import { resolveResponsivePopoverContent } from "./responsivePopoverModel";
 import type { ResponsivePopoverProps } from "./responsivePopoverModel";
 
 export function ResponsivePopover({
+  backdropLabel,
   children,
   dismissLabel,
   hideSheetHeader,
@@ -22,6 +23,7 @@ export function ResponsivePopover({
 }: ResponsivePopoverProps) {
   return (
     <Sheet
+      backdropLabel={backdropLabel}
       dismissLabel={dismissLabel}
       hideHeader={hideSheetHeader}
       label={label}

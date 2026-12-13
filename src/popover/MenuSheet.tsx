@@ -10,7 +10,8 @@
  *   takes Enter or Space, so the sheet's close control and any other header
  *   action still work by keyboard.
  * - The sheet keeps the modal behaviour: the focus trap, Escape, the backdrop,
- *   Android back, and focus return to the trigger.
+ *   Android back, the VoiceOver escape gesture, and focus return to the
+ *   trigger.
  */
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
@@ -24,6 +25,8 @@ import { TouchSurface } from "../touchSurface";
 export type MenuSheetProps = {
   /** Controlled active row; omit it to start each open without one. */
   activeId?: string | null;
+  /** Native: screen-reader name of the dimmed area. Default `"Close"`. */
+  backdropLabel?: string;
   dismissLabel?: string;
   /** Rows, already wrapped to close the menu after a selection. */
   entries: DropdownListEntry[];
@@ -45,6 +48,7 @@ export type MenuSheetProps = {
 };
 
 export function MenuSheet({
+  backdropLabel,
   dismissLabel,
   hideHeader,
   label,
@@ -58,6 +62,7 @@ export function MenuSheet({
   return (
     <TouchSurface>
       <Sheet
+        backdropLabel={backdropLabel}
         dismissLabel={dismissLabel}
         hideHeader={hideHeader}
         label={label}

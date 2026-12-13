@@ -148,4 +148,8 @@ custom layer.
 - [`ComboboxMultiSelect.tsx`](ComboboxMultiSelect.tsx): the chip multi-select.
   Its state is in
   [`useComboboxMultiSelectState.ts`](useComboboxMultiSelectState.ts).
+  [`ComboboxMultiSelectBox.tsx`](ComboboxMultiSelectBox.tsx) and
+  [`ComboboxMultiSelectBox.web.tsx`](ComboboxMultiSelectBox.web.tsx) draw its
+  box: on native a plain view with a hidden tap target behind the chips and the
+  field, and the escape gesture of the open results; on web one press target.
 - [`dropdownLayers.ts`](dropdownLayers.ts): the shared web stacking layers.

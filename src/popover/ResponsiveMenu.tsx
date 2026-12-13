@@ -59,6 +59,8 @@ export type ResponsiveMenuProps = {
   align?: "center" | "end" | "start";
   /** Web anchor the menu measures against; ignored on native. */
   anchorRef: RefObject<View | null>;
+  /** Native sheet: screen-reader name of the dimmed area. Default `"Close"`. */
+  backdropLabel?: string;
   /** Close automatically after selectable row presses. Defaults to `true`. */
   closeOnSelect?: boolean;
   /** Native sheet dismiss control label. Default `"Cancel"`. */
@@ -112,6 +114,7 @@ export function ResponsiveMenu({
   activeId,
   align,
   anchorRef,
+  backdropLabel,
   closeOnSelect = true,
   dismissLabel,
   entries,
@@ -168,6 +171,7 @@ export function ResponsiveMenu({
     return (
       <MenuSheet
         activeId={activeId}
+        backdropLabel={backdropLabel}
         dismissLabel={dismissLabel}
         entries={menuEntries}
         footer={footer}
@@ -191,6 +195,7 @@ export function ResponsiveMenu({
     <ResponsivePopover
       align={align}
       anchorRef={anchorRef}
+      backdropLabel={backdropLabel}
       dismissLabel={dismissLabel}
       hideSheetHeader={hideSheetHeader}
       label={label}

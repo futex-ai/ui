@@ -28,6 +28,13 @@ export type WebModalFrameProps = {
    * `title`. Defaults to the title, which then names the dialog.
    */
   accessibilityLabel?: string;
+  /**
+   * Native `bottom-sheet` placement: screen-reader name of the dimmed area
+   * behind the sheet, a button that closes it while the frame is dismissible.
+   * Default `"Close"`. The web backdrop and the native centered backdrop stay
+   * out of the accessibility tree.
+   */
+  backdropLabel?: string;
   body?: ReactNode;
   children?: ReactNode;
   closeDisabled?: boolean;
@@ -39,6 +46,10 @@ export type WebModalFrameProps = {
    * AA). Defaults to the theme's `focusIndicator`.
    */
   focusIndicator?: FocusIndicator;
+  /**
+   * Whether Escape, a backdrop press, Android back, and the VoiceOver escape
+   * gesture close the frame. The close button still does. Default `true`.
+   */
   dismissible?: boolean;
   /**
    * Controls drawn in the header row, directly before the close button, such

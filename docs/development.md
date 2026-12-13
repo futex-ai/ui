@@ -17,6 +17,18 @@ it too, but it skips there on a clean checkout because `dist` does not exist
 yet, so `npm run verify` runs it again right after `npm run build` — that is
 the run that actually proves `dist/node` names no `react-native`.
 
+## Native render tests
+
+Node cannot load React Native, so a unit test reaches a native build through
+the stand-ins in `tests/unit/native/`. The test calls `resolveNativeStandIns()`
+and then imports the component with a dynamic `import()`. From then on, an
+import of `react-native`, `@gorhom/bottom-sheet`, or
+`react-native-gesture-handler` loads a stand-in that keeps the accessibility
+defaults of that package. `renderNative()` renders with `test-renderer`, and
+`accessibilityItems()` lists the items that VoiceOver reaches. Such a test
+proves what the code gives the platform. A VoiceOver or TalkBack check on a
+device still proves what the platform does with it.
+
 ## Complete check
 
 Run the full JavaScript verification suite with:
