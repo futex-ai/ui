@@ -9,8 +9,10 @@
  *   `accessibilityLabel` (default `"Bottom Sheet"`). A `null` clears a default
  *   (`bottomSheet/constants.js:27-29`, `bottomSheet/BottomSheet.js:85-87`,
  *   `:1273-1281`, `bottomSheet/BottomSheetContent.js:174-181`).
- * - Its handle is an accessible, adjustable view named "Bottom sheet handle"
- *   (`bottomSheetHandle/constants.js`).
+ * - It draws `handleComponent`, by default `BottomSheetHandle`, an accessible,
+ *   adjustable view named "Bottom sheet handle" (`bottomSheetHandle/
+ *   constants.js`, `bottomSheetHandle/BottomSheetHandle.js`). A `null` handle
+ *   draws none.
  * - `BottomSheetBackdrop` is an accessible button named "Bottom sheet
  *   backdrop", and it draws its `children`
  *   (`bottomSheetBackdrop/constants.js:8-11`).
@@ -38,15 +40,29 @@ export function resetSheetCloseRequests(): void {
   sheetCloseRequests.length = 0;
 }
 
+type SheetPartProps = { animatedIndex: number; animatedPosition: number };
+
 type BottomSheetProps = NullableAccessibilityProps & {
-  backdropComponent?: ComponentType<{
-    animatedIndex: number;
-    animatedPosition: number;
-  }>;
+  backdropComponent?: ComponentType<SheetPartProps>;
   children?: ReactNode;
+  handleComponent?: ComponentType<SheetPartProps> | null;
   onClose?: () => void;
   ref?: Ref<{ close(): void }>;
 };
+
+export function BottomSheetHandle({
+  accessibilityHint = "Drag up or down to extend or minimize the bottom sheet",
+  accessibilityLabel = "Bottom sheet handle",
+  accessibilityRole = "adjustable",
+  accessible = true,
+}: NullableAccessibilityProps & SheetPartProps) {
+  return createElement(View, {
+    accessibilityHint: accessibilityHint ?? undefined,
+    accessibilityLabel: accessibilityLabel ?? undefined,
+    accessibilityRole: accessibilityRole ?? undefined,
+    accessible: accessible ?? undefined,
+  });
+}
 
 export default function BottomSheet({
   accessibilityLabel = "Bottom Sheet",
@@ -54,6 +70,7 @@ export default function BottomSheet({
   accessible = true,
   backdropComponent: Backdrop,
   children,
+  handleComponent: Handle = BottomSheetHandle,
   onClose,
   ref,
 }: BottomSheetProps) {
@@ -78,13 +95,9 @@ export default function BottomSheet({
       },
       children,
     ),
-    createElement(View, {
-      accessibilityHint:
-        "Drag up or down to extend or minimize the bottom sheet",
-      accessibilityLabel: "Bottom sheet handle",
-      accessibilityRole: "adjustable",
-      accessible: true,
-    }),
+    Handle
+      ? createElement(Handle, { animatedIndex: 0, animatedPosition: 0 })
+      : null,
   );
 }
 

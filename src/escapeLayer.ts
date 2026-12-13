@@ -18,6 +18,10 @@
  * Contract: while any layer is open the shared listener consumes Escape
  * (`preventDefault` + `stopImmediatePropagation`), so document/window-level
  * Escape handlers in the host app do not also fire. An open overlay owns Escape.
+ *
+ * Native has no document listener. Its dialogs, sheets, and combobox results
+ * push layers too, and a native dialog sends the VoiceOver escape gesture to
+ * {@link dispatchEscape} (`escapeGesture.ts`).
  */
 
 export type EscapeLayer = {

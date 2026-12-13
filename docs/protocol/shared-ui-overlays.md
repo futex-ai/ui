@@ -56,9 +56,13 @@ Required behavior:
   each chip's remove control as separate items. The part of the control that
   only returns focus to the input is no screen-reader item.
 - On native, while a chip multi-select's option list is open, the VoiceOver
-  escape gesture closes the list and moves the screen reader to the search
-  input. While the list is closed, the gesture passes to the dialog around the
-  control.
+  escape gesture closes the list before any dialog, and moves the screen
+  reader to the search input. It does so from inside the control, and from
+  anywhere in a shared dialog or bottom sheet around the control. While the
+  list is closed, the gesture passes to the dialog around the control.
+- On native, typing in a chip multi-select's search input, or pressing it,
+  opens the option list, also while the input keeps its focus after the list
+  closed.
 - Size chip multi-selects from the shared control scale and provide a
   fixed-height single-line mode for dense table or data-grid editors, so their
   chips cannot expand over neighboring rows; summarize overflow selections and

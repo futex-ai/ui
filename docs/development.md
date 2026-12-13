@@ -25,9 +25,12 @@ and then imports the component with a dynamic `import()`. From then on, an
 import of `react-native`, `@gorhom/bottom-sheet`, or
 `react-native-gesture-handler` loads a stand-in that keeps the accessibility
 defaults of that package. `renderNative()` renders with `test-renderer`, and
-`accessibilityItems()` lists the items that VoiceOver reaches. Such a test
-proves what the code gives the platform. A VoiceOver or TalkBack check on a
-device still proves what the platform does with it.
+`accessibilityItems()` lists the items that VoiceOver reaches, and
+`escapeFrom()` performs the escape gesture. A test file runs `cleanupNative`
+after each test, because an open overlay stays on the escape-layer stack
+until it unmounts. Such a test proves what the code gives the platform. A
+VoiceOver or TalkBack check on a device still proves what the platform does
+with it.
 
 ## Complete check
 

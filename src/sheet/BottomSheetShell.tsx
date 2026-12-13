@@ -15,10 +15,13 @@
  *   the view that holds the content one accessibility element by default, and
  *   VoiceOver does not enter such an element, so the shell turns that off.
  * - While the sheet is dismissible, the dimmed area is a button named
- *   `backdropLabel`. While it is not, the dimmed area is no item.
- * - The VoiceOver escape gesture (a two-finger Z), Android Back, and a press
- *   on the dimmed area close the sheet through one path, the animated close of
- *   a backdrop tap, and only while the sheet is dismissible.
+ *   `backdropLabel`. While it is not, the dimmed area is no item. gorhom's
+ *   grip is no item either (`SheetScreenReaderParts.tsx`).
+ * - Android Back and a press on the dimmed area close the sheet through one
+ *   path, the animated close of a backdrop tap, and only while the sheet is
+ *   dismissible. The VoiceOver escape gesture (a two-finger Z) goes first to
+ *   the most recently opened overlay, such as the open results of a
+ *   combobox in the sheet, and then closes the sheet through the same path.
  */
 import BottomSheet, {
   BottomSheetBackdrop,
@@ -28,12 +31,16 @@ import BottomSheet, {
 import type { BottomSheetBackdropProps } from "@gorhom/bottom-sheet";
 import { useCallback, useMemo, useRef } from "react";
 import type { ComponentRef, ReactNode, RefObject } from "react";
-import { Modal, Pressable, StyleSheet } from "../primitives/reactNative";
+import { Modal, StyleSheet } from "../primitives/reactNative";
 import type { StyleProp, ViewStyle } from "../primitives/reactNative";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { escapeGestureProps, useEscapeLayer } from "../escapeGesture";
+import { dispatchEscape } from "../escapeLayer";
 import type { SharedUiTheme } from "../theme";
 import { useSharedUiTheme } from "../theme";
+
+import { SheetBackdropButton, SheetGrip } from "./SheetScreenReaderParts";
 
 /**
  * Re-types a seam style for `@gorhom/bottom-sheet`, whose props are declared
@@ -109,6 +116,9 @@ export function BottomSheetShell({
       sheetRef?.current?.close();
     }
   }, [dismissible, sheetRef]);
+  // While open, the sheet is a layer of the escape stack, so its escape
+  // gesture reaches an overlay opened above it first.
+  useEscapeLayer(open ? requestDismiss : undefined);
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -141,23 +151,11 @@ export function BottomSheetShell({
       <GestureHandlerRootView
         // iOS offers the escape gesture to the focused element and then to
         // each view above it, and this view holds every item of the sheet.
-        onAccessibilityEscape={dismissible ? requestDismiss : undefined}
+        {...escapeGestureProps(dispatchEscape)}
         style={styles.flex}
       >
         {dismissible ? (
-          // The dimmed area for screen readers: a button behind the sheet that
-          // fills the screen. gorhom's backdrop lies on top and takes every
-          // touch. VoiceOver's double tap runs `onAccessibilityTap`; without
-          // it, iOS taps the middle of the screen, which a tall sheet covers.
-          // TalkBack's double tap clicks the focusable view, which runs
-          // `onPress`.
-          <Pressable
-            accessibilityLabel={backdropLabel}
-            accessibilityRole="button"
-            onAccessibilityTap={requestDismiss}
-            onPress={requestDismiss}
-            style={StyleSheet.absoluteFill}
-          />
+          <SheetBackdropButton label={backdropLabel} onClose={requestDismiss} />
         ) : null}
         <BottomSheet
           // gorhom makes the content view one accessibility element named
@@ -169,6 +167,7 @@ export function BottomSheetShell({
           backgroundStyle={styles.background}
           enableDynamicSizing
           enablePanDownToClose={dismissible}
+          handleComponent={SheetGrip}
           handleIndicatorStyle={styles.handleIndicator}
           index={0}
           maxDynamicContentSize={maxHeight}

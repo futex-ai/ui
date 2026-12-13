@@ -1,8 +1,14 @@
-/** Native-safe fallback for input-backed combobox popovers. */
+/**
+ * Native-safe fallback for input-backed combobox popovers. The results draw
+ * under the anchor. While they are open, the VoiceOver escape gesture closes
+ * them through `onClose`: from inside the results, and, as a layer of the
+ * escape stack, from anywhere in a Firna dialog or sheet around them.
+ */
 import { useMemo } from "react";
 import { ReactNode, RefObject } from "react";
 import { StyleSheet, View } from "../primitives/reactNative";
 
+import { escapeGestureProps, useEscapeLayer } from "../escapeGesture";
 import { useSharedUiTheme } from "../theme";
 
 import {
@@ -25,10 +31,12 @@ export function ComboboxPopover({
   maxHeight = 280,
   maxWidth,
   minWidth = 220,
+  onClose,
   open,
   testID,
 }: ComboboxPopoverProps) {
   const theme = useSharedUiTheme();
+  useEscapeLayer(open ? onClose : undefined);
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -60,6 +68,7 @@ export function ComboboxPopover({
   };
   return (
     <View
+      {...escapeGestureProps(onClose)}
       style={[styles.surface, { maxHeight, maxWidth, minWidth }]}
       testID={testID}
     >

@@ -15,8 +15,9 @@
  *
  * `accessibilityViewIsModal` confines assistive tech to the surface (works
  * natively, unlike RNW — hence the web frame's manual `inert` focus trap).
- * The VoiceOver escape gesture closes both placements under the same policy
- * as Android back.
+ * The VoiceOver escape gesture goes first to the most recently opened overlay,
+ * such as the open results of a combobox in the dialog. Then it closes both
+ * placements under the same policy as Android back.
  */
 import { useCallback, useMemo, useRef } from "react";
 import {
@@ -30,6 +31,8 @@ import {
   View,
 } from "../primitives/reactNative";
 
+import { escapeGestureProps, useEscapeLayer } from "../escapeGesture";
+import { dispatchEscape } from "../escapeLayer";
 import { BottomSheetShell } from "../sheet/BottomSheetShell";
 import type { BottomSheetHandle } from "../sheet/BottomSheetShell";
 import type { SharedUiTheme } from "../theme";
@@ -75,7 +78,6 @@ export function WebModalFrame({
 
   const policy = { closeDisabled, dismissible };
   const canDismiss = webModalCanClose(policy, "backdrop");
-  const canEscape = webModalCanClose(policy, "escape");
   const content = body ?? children;
 
   // Close button / Android back animate the sheet down (gorhom's `onClose` then
@@ -93,6 +95,10 @@ export function WebModalFrame({
     },
     [closeDisabled, dismissible, placement],
   );
+  // The bottom sheet holds its own escape layer. While the centered dialog is
+  // open, it is a layer of the escape stack, so its escape gesture reaches an
+  // overlay opened above it first.
+  useEscapeLayer(!sheet && visible ? () => requestClose("escape") : undefined);
 
   const header = (
     <View style={[styles.header, headerStyle]}>
@@ -164,9 +170,7 @@ export function WebModalFrame({
           accessibilityViewIsModal
           // iOS offers the escape gesture to the focused element and then to
           // each view above it, and this view holds every item of the dialog.
-          onAccessibilityEscape={
-            canEscape ? () => requestClose("escape") : undefined
-          }
+          {...escapeGestureProps(dispatchEscape)}
           style={[
             styles.surface,
             { maxWidth: webModalMaxWidth(size) },

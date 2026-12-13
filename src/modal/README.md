@@ -63,8 +63,9 @@ though it is now cross-platform.
   the close button too, so caller actions match it.
 - Apply close policy to Escape, backdrop presses, the close button, close
   requests, and on native to Android back and the VoiceOver escape gesture.
-  Route Escape to the topmost overlay only, including dropdowns and popovers
-  opened inside the top dialog.
+  Route Escape, and on native the escape gesture, to the topmost overlay
+  only, including dropdowns, popovers, and combobox results opened inside the
+  top dialog.
 - Define modal layer tokens so nested dropdowns and comboboxes render above
   modal content while ordinary page content stays underneath the modal.
 

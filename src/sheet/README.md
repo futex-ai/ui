@@ -84,13 +84,14 @@ dismissal, so a dropdown or combobox opened inside the sheet consumes Escape
 first and only the top-most overlay closes.
 
 On native, a screen reader reaches the title, the dismiss control, and each
-field and button of the body as an item of its own. The dimmed area is a
-button named by `backdropLabel` (default `"Close"`): a VoiceOver or TalkBack
-double tap on it closes the sheet as a backdrop tap does. The VoiceOver escape
-gesture (a two-finger Z) and the Android back button close the sheet too. A
-control inside the sheet that takes the escape gesture first, such as the open
-results of a `ComboboxMultiSelect`, keeps it. Native uses
-`accessibilityViewIsModal` for focus containment.
+field and button of the body as an item of its own. The grip is no item. The
+dimmed area is a button named by `backdropLabel` (default `"Close"`): a
+VoiceOver or TalkBack double tap on it closes the sheet as a backdrop tap
+does. The VoiceOver escape gesture (a two-finger Z) and the Android back
+button close the sheet too. The escape gesture first closes an overlay that
+opened above the sheet, such as the open results of a `ComboboxMultiSelect`,
+wherever VoiceOver is in the sheet. Native uses `accessibilityViewIsModal` for
+focus containment.
 
 Inside a `TouchSurface`, the dismiss control is a 44 by 44px target on both
 platforms, with no hit slop. Outside a touch surface it keeps its size. The

@@ -4,8 +4,15 @@
  * navigation, the element ids and descriptions, and the announcement of the
  * match count.
  */
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { TextInput, View } from "../primitives/reactNative";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { AccessibilityInfo, TextInput, View } from "../primitives/reactNative";
 
 import { announce } from "../announcer";
 import { devWarn } from "../devWarn";
@@ -51,6 +58,20 @@ export function useComboboxMultiSelectState({
   const autoFocusAtRef = useRef(0);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  /** The one action that opens the results, whatever the user did. */
+  const openResults = useCallback(() => setOpen(true), []);
+  /**
+   * Closes the results and moves the screen reader to the search field, as
+   * the result row that it may read unmounts. A web screen reader follows DOM
+   * focus, which stays in the field, so the web ignores the event.
+   */
+  const closeResults = useCallback(() => {
+    setOpen(false);
+    const input = inputRef.current;
+    if (input) {
+      AccessibilityInfo.sendAccessibilityEvent(input, "focus");
+    }
+  }, []);
   useEffect(() => {
     if (!autoFocus) {
       return;
@@ -146,6 +167,7 @@ export function useComboboxMultiSelectState({
     activeDescendant,
     anchorRef,
     autoFocusAtRef,
+    closeResults,
     describedByA11y,
     entries,
     errorId,
@@ -158,6 +180,7 @@ export function useComboboxMultiSelectState({
     listId,
     navigation,
     open,
+    openResults,
     query,
     setOpen,
     setQuery,

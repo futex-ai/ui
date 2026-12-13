@@ -144,12 +144,15 @@ custom layer.
   web surface from its measured height.
 - [`ComboboxPopover.web.tsx`](ComboboxPopover.web.tsx) and
   [`ComboboxPopover.tsx`](ComboboxPopover.tsx): the non-modal web result popover
-  of an input-backed combobox, and its native fallback.
+  of an input-backed combobox, and its native fallback, which closes on the
+  VoiceOver escape gesture through the escape-layer stack.
 - [`ComboboxMultiSelect.tsx`](ComboboxMultiSelect.tsx): the chip multi-select.
   Its state is in
   [`useComboboxMultiSelectState.ts`](useComboboxMultiSelectState.ts).
   [`ComboboxMultiSelectBox.tsx`](ComboboxMultiSelectBox.tsx) and
   [`ComboboxMultiSelectBox.web.tsx`](ComboboxMultiSelectBox.web.tsx) draw its
   box: on native a plain view with a hidden tap target behind the chips and the
-  field, and the escape gesture of the open results; on web one press target.
+  field, which takes the escape gesture of the open results; on web one press
+  target. They also give the search field its native ways to reopen the
+  results.
 - [`dropdownLayers.ts`](dropdownLayers.ts): the shared web stacking layers.

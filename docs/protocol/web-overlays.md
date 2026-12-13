@@ -160,14 +160,19 @@ because the operating system already provides modality.
 - A screen reader reaches each title, field, and button of a native dialog as
   a separate item, in both placements.
 - The VoiceOver escape gesture is a close request on native, under the same
-  close policy as Escape. A control inside the dialog that handles the gesture
-  first keeps it.
+  close policy as Escape.
+- On native, the escape gesture reaches the most recently opened overlay
+  first, as Escape does on web, wherever VoiceOver focus is in the dialog. Such
+  an overlay is the open result list of a combobox in the dialog, or a dialog
+  opened above it.
 - While a native bottom sheet can be dismissed, its backdrop is a button for
   screen readers. The caller can name it, and the default name is "Close".
 - Activating that button with a screen reader closes the sheet as a backdrop
   press does.
 - While a native bottom sheet cannot be dismissed, its backdrop is no
   screen-reader item.
+- The grip of a native bottom sheet is no screen-reader item, because the
+  sheet has one height.
 - The backdrop of a web dialog and of a native centered dialog stays hidden
   from assistive technology.
 

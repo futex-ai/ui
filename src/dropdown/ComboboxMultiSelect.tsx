@@ -11,7 +11,7 @@ import { useTouchSurface } from "../touchSurface";
 import {
   ComboboxMultiSelectBox,
   comboboxChipTouch,
-  comboboxResultsEscapeProps,
+  comboboxFieldProps,
 } from "./ComboboxMultiSelectBox";
 import { ComboboxPopover } from "./ComboboxPopover";
 import { DropdownList } from "./DropdownList";
@@ -64,6 +64,7 @@ export function ComboboxMultiSelect({
     activeDescendant,
     anchorRef,
     autoFocusAtRef,
+    closeResults,
     describedByA11y,
     entries,
     errorId,
@@ -76,6 +77,7 @@ export function ComboboxMultiSelect({
     listId,
     navigation,
     open,
+    openResults,
     query,
     setOpen,
     setQuery,
@@ -98,7 +100,6 @@ export function ComboboxMultiSelect({
 
   return (
     <View
-      {...comboboxResultsEscapeProps({ inputRef, open, setOpen })}
       style={label || error || hint ? styles.field : undefined}
       testID={testID}
     >
@@ -130,9 +131,10 @@ export function ComboboxMultiSelect({
       <View ref={anchorRef} style={styles.wrap}>
         <ComboboxMultiSelectBox
           {...focus.focusRingProps}
+          onEscape={open ? closeResults : undefined}
           onPress={() => {
             inputRef.current?.focus();
-            setOpen(true);
+            openResults();
           }}
           style={[
             styles.control,
@@ -202,7 +204,7 @@ export function ComboboxMultiSelect({
               accessibilityLabel === undefined && label ? labelId : undefined
             }
             aria-required={required}
-            onChangeText={setQuery}
+            {...comboboxFieldProps({ onQueryChange: setQuery, openResults })}
             onBlur={() => {
               focus.onBlur();
               // An in-place editor can mount during pointer-down. Ignore the
@@ -214,7 +216,7 @@ export function ComboboxMultiSelect({
             }}
             onFocus={(event) => {
               focus.onFocus(event);
-              setOpen(true);
+              openResults();
             }}
             placeholder={placeholder}
             placeholderTextColor={theme.colors.placeholder}
@@ -228,7 +230,7 @@ export function ComboboxMultiSelect({
         </ComboboxMultiSelectBox>
         <ComboboxPopover
           anchorRef={anchorRef}
-          onClose={() => setOpen(false)}
+          onClose={closeResults}
           open={open}
         >
           {(placement) => (

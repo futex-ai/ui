@@ -17,8 +17,12 @@
  *   (`Libraries/Components/Pressable/Pressable.js:252-258`). It keeps `onPress`
  *   on its view, so a test presses it by calling that prop.
  * - `Modal` renders its children only while `visible`.
+ * - `TextInput` keeps React Native's focus rules: one field has focus at a
+ *   time, `focus()` on that field does nothing, and a move of focus fires the
+ *   old field's `onBlur` and the new field's `onFocus`
+ *   (`Libraries/Components/TextInput/TextInputState.js`).
  */
-import { createElement, useImperativeHandle } from "react";
+import { createElement, useEffect, useImperativeHandle, useRef } from "react";
 import type { ReactNode, Ref } from "react";
 
 type HostProps = { [prop: string]: unknown; children?: ReactNode };
@@ -37,27 +41,56 @@ export function Text({ accessible, ...props }: HostProps) {
   return createElement("Text", { ...props, accessible: accessible !== false });
 }
 
-/** The ref handle of the stand-in `TextInput`. */
+/** The field that has focus. React Native keeps one at a time. */
+let focusedField: TextInputHandle | null = null;
+
+/** A focus or blur event of the stand-in `TextInput`. */
+const FIELD_EVENT = { nativeEvent: {} };
+
+function call(handler: unknown): void {
+  if (typeof handler === "function") {
+    handler(FIELD_EVENT);
+  }
+}
+
+/** The ref handle of the stand-in `TextInput`, one for each mounted field. */
 export class TextInputHandle {
-  /** The props that the code under test gave the field. */
-  readonly props: HostProps;
-  private focused = false;
+  /** The latest props that the code under test gave the field. */
+  props: HostProps;
 
   constructor(props: HostProps) {
     this.props = props;
   }
 
   blur(): void {
-    this.focused = false;
+    if (focusedField === this) {
+      focusedField = null;
+      call(this.props.onBlur);
+    }
   }
 
   focus(): void {
-    this.focused = true;
+    if (focusedField === this) {
+      return;
+    }
+    focusedField?.blur();
+    focusedField = this;
+    call(this.props.onFocus);
   }
 
   isFocused(): boolean {
-    return this.focused;
+    return focusedField === this;
   }
+}
+
+/** The field that has focus, or `null`. */
+export function focusedTextInput(): TextInputHandle | null {
+  return focusedField;
+}
+
+/** Leaves no field with focus, for the next test. */
+export function resetTextInputFocus(): void {
+  focusedField = null;
 }
 
 export function TextInput({
@@ -65,7 +98,19 @@ export function TextInput({
   ref,
   ...props
 }: HostProps & { ref?: Ref<TextInputHandle> }) {
-  useImperativeHandle(ref, () => new TextInputHandle(props), [props]);
+  const handle = useRef<TextInputHandle | null>(null);
+  handle.current ??= new TextInputHandle(props);
+  const field = handle.current;
+  field.props = props;
+  useImperativeHandle(ref, () => field, [field]);
+  useEffect(
+    () => () => {
+      if (focusedField === field) {
+        focusedField = null;
+      }
+    },
+    [field],
+  );
   return createElement("TextInput", {
     ...props,
     accessible: accessible !== false,

@@ -10,24 +10,22 @@
  *   reaches the tap target; the field opens the results when it takes focus.
  *   A chip lets a press on its text through to the tap target, so a press
  *   anywhere on the box focuses the field.
- * - While the results are open, the VoiceOver escape gesture closes them and
- *   moves VoiceOver back to the search field. While they are closed, the
- *   gesture passes on to the form around the control.
+ * - While the results are open, the VoiceOver escape gesture from the field or
+ *   a chip closes them and moves VoiceOver back to the field. The results
+ *   take the gesture themselves (`ComboboxPopover.tsx`).
+ * - After a close, a press on the field, which keeps its focus, and typing
+ *   open the results again.
  *
  * The web build (`ComboboxMultiSelectBox.web.tsx`) keeps one press target
  * around the chips and the field.
  */
-import {
-  AccessibilityInfo,
-  Pressable,
-  StyleSheet,
-  View,
-} from "../primitives/reactNative";
-import type { ViewProps } from "../primitives/reactNative";
+import { Pressable, StyleSheet, View } from "../primitives/reactNative";
+
+import { escapeGestureProps } from "../escapeGesture";
 
 import type {
+  ComboboxFieldOptions,
   ComboboxMultiSelectBoxProps,
-  ComboboxResultsEscapeOptions,
 } from "./comboboxMultiSelectBoxTypes";
 
 /** Lets a press on a chip's text, or on the summary chip, reach the tap target. */
@@ -35,11 +33,12 @@ export const comboboxChipTouch = { chip: "box-none", text: "none" } as const;
 
 export function ComboboxMultiSelectBox({
   children,
+  onEscape,
   onPress,
   style,
 }: ComboboxMultiSelectBoxProps) {
   return (
-    <View style={style}>
+    <View {...escapeGestureProps(onEscape)} style={style}>
       <Pressable
         accessibilityElementsHidden
         accessible={false}
@@ -54,25 +53,18 @@ export function ComboboxMultiSelectBox({
 }
 
 /**
- * Props for the root view of the control. iOS offers the escape gesture to the
- * focused element and then to each view above it, so the root view takes it
- * from the search field, the chips, and the open results.
+ * Props for the search field. A field that keeps its focus fires no new
+ * `onFocus`, so a press on it, and typing in it, open the results again.
  */
-export function comboboxResultsEscapeProps({
-  inputRef,
-  open,
-  setOpen,
-}: ComboboxResultsEscapeOptions): Pick<ViewProps, "onAccessibilityEscape"> {
-  if (!open) {
-    return {};
-  }
+export function comboboxFieldProps({
+  onQueryChange,
+  openResults,
+}: ComboboxFieldOptions) {
   return {
-    onAccessibilityEscape: () => {
-      setOpen(false);
-      const input = inputRef.current;
-      if (input) {
-        AccessibilityInfo.sendAccessibilityEvent(input, "focus");
-      }
+    onChangeText: (query: string) => {
+      onQueryChange(query);
+      openResults();
     },
+    onPress: openResults,
   };
 }
