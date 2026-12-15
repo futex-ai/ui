@@ -144,10 +144,11 @@ test("web theme root injects the DOM backend stylesheet on the client", () => {
 });
 
 test("useFocusRing resolves the focus indicator and its markers", () => {
-  // focusRing.ts imports react-native (Platform) and so cannot be imported in
-  // the node test runner; assert its wiring at the source level instead,
-  // matching the focus-ring convention above. The markers themselves come from
-  // the pure `focusRingHostPropsFor`, covered in focusRingHost.test.ts.
+  // This test asserts the hook's wiring at the source level, matching the
+  // focus-ring convention above. The markers themselves come from the pure
+  // `focusRingHostPropsFor`, covered in focusRingHost.test.ts. The paint of
+  // each platform is rendered: the native outline in nativeFocusRing.test.ts,
+  // and the web variables and glow style in webFocusRing.test.ts.
   const source = readFileSync(
     new URL("../../src/focusRing.ts", import.meta.url),
     "utf8",
@@ -166,8 +167,6 @@ test("useFocusRing resolves the focus indicator and its markers", () => {
     source,
     /Platform\.OS === "web"\s*\? focusRingHostPropsFor\(\{\s*indicator,\s*inset: \(offset \?\? 2\) < 0,\s*target,\s*\}\)\s*: EMPTY_RING_PROPS/,
   );
-  // Only the ring paints, so every other mode omits the geometry variables.
-  assert.match(source, /!ringEnabled \|\| Platform\.OS !== "web"/);
   // The hook still returns state plus the marker and geometry variables, and
   // the resolved mode so callers can gate focus-only decoration on `none`.
   assert.match(source, /indicator,\s*ringEnabled,/);
@@ -190,13 +189,11 @@ test("useFocusRing resolves the focus indicator and its markers", () => {
     source,
     /target\?\.addEventListener\("pointerdown", syncFocusVisible\)/,
   );
+  // Only the ring paints, so every other mode gets no variables and no style.
   assert.match(
     source,
     /focusRingVariables:\s*ringEnabled \? focusRingVariables : null/,
   );
-  assert.match(
-    source,
-    /ringEnabled\s*\?\s*focusRingStyleFor\(\{ color, width, offset, alpha \}\)\s*:\s*EMPTY_RING_STYLE/,
-  );
+  assert.match(source, /if \(!ringEnabled\) return EMPTY_RING_STYLE;/);
   assert.match(source, /webOutlineReset:\s*null as ViewStyle \| null/);
 });

@@ -37,11 +37,12 @@ Shared UI component library for Firna React Native and web surfaces. The first c
 - A shared, calm focus glow across every control. On web the library's
   stylesheet paints it from CSS `:focus-visible`, so server-rendered and static
   HTML keeps the same keyboard affordance before hydration — or with no
-  JavaScript at all. Native keeps its platform focus behavior. One
-  `focusIndicator` setting — on the theme for every control, or per instance —
-  picks the glow (`ring`), the browser outline on the control's visible box
-  (`outline`), or no focus styling at all (`none`) for a control embedded in a
-  surface that shows focus itself.
+  JavaScript at all. On iOS and Android the focused control gets a 4px outline
+  in its place; on iOS only text fields report focus, so a pressable there
+  keeps the system focus ring. One `focusIndicator` setting — on the theme for
+  every control, or per instance — picks the glow (`ring`), the browser outline
+  on the control's visible box (`outline`), or no focus styling at all (`none`)
+  for a control embedded in a surface that shows focus itself.
 - Portaled, anchored web date/dropdown/popover overlays, each placed by its
   own measured size so it flips above its trigger rather than being clipped,
   with content-sized selector menus and z-index escape hatches, plus
@@ -141,9 +142,10 @@ The package name is `@firna/ui`. Public exports are available from:
 - `@firna/ui/theme` for `SharedUiThemeProvider`, default accounting-style
   tokens, the Juno token preset, the `darkSharedUiTheme` and
   `junoDarkSharedUiTheme` dark presets, the `SharedUiScheme` type,
-  `createSharedUiTheme(overrides, base)`, and the theme-wide `focusIndicator`
+  `createSharedUiTheme(overrides, base)`, the theme-wide `focusIndicator`
   (`SharedUiThemeProvider theme={{ focusIndicator: "outline" }}` swaps every
-  control's focus glow for the browser outline at once). See
+  control's focus glow for the browser outline at once), and the optional
+  `colors.focusOutline` that colors the native focus outline. See
   [Theming](https://github.com/futex-ai/ui/blob/main/docs/theming.md) for the dark-mode contract and
   [Focus indicators](https://github.com/futex-ai/ui/blob/main/docs/focus-indicators.md) for the focus modes.
 - `@firna/ui/focusRing` for `useFocusRing`, `focusRingStyleFor`,
@@ -377,8 +379,10 @@ See the [releases and deployments guide](https://github.com/futex-ai/ui/blob/mai
   [src/touchSurface.tsx](src/touchSurface.tsx), and the touch metrics in
   [src/touchMetrics.ts](src/touchMetrics.ts)
 - Shared focus-glow primitive: [src/focusRing.ts](src/focusRing.ts), its
-  marker spellings in [src/focusRingHost.ts](src/focusRingHost.ts), and the
-  CSS rules in [src/primitives/webStylesheet.ts](src/primitives/webStylesheet.ts)
+  marker spellings in [src/focusRingHost.ts](src/focusRingHost.ts), the inline
+  web glow and native outline in [src/focusRingStyle.ts](src/focusRingStyle.ts),
+  and the CSS rules in
+  [src/primitives/webStylesheet.ts](src/primitives/webStylesheet.ts)
 - Guides:
   [theming](https://github.com/futex-ai/ui/blob/main/docs/theming.md),
   [focus indicators](https://github.com/futex-ai/ui/blob/main/docs/focus-indicators.md),

@@ -22,7 +22,8 @@ package boundary and links every other page.
   serializes it at alpha `0.35` plus the `4px` width through
   `--firna-focus-ring-color` and `--firna-focus-ring-width`; `domBackendCss`
   consumes those variables so static and server-rendered HTML needs no
-  hydration to show keyboard focus.
+  hydration to show keyboard focus. On native the ring is an outline, as
+  [Native Focus Outline](#native-focus-outline) states.
 - How a control shows keyboard focus is one `FocusIndicator` value: `ring`
   (the shared glow, the default), `outline` (no glow; the browser's default
   outline, moved onto the visible box when focus and paint live on different
@@ -42,8 +43,8 @@ package boundary and links every other page.
   wins, and only under `forced-colors: none`, so forced-colors mode keeps the
   system outline. A separately focusable action inside the
   control — a clear, suffix, or chip-remove button — keeps its browser outline.
-  Native keeps its platform focus behavior; `none` drops only the focus-only
-  decoration there.
+  On native, `none` draws no focus outline and drops the focus-only
+  decoration.
 - `none` transfers the focus indicator to the caller, which must show focus
   some other way (WCAG 2.1 — 2.4.7). Docs must present it for controls embedded
   in a surface that already shows focus, never as a way to hide focus.
@@ -104,3 +105,32 @@ package boundary and links every other page.
 - Every documented contrast obligation applies to all four presets.
 - The library does not detect the OS color scheme; consumers own that wiring so
   the theme module stays free of platform imports.
+
+## Native Focus Outline
+
+On iOS and Android no stylesheet paints the web glow. The library draws the
+focus mark of the `ring` indicator itself, as a solid outline.
+
+- A control with the `ring` indicator shows the outline while it has focus.
+  The outline goes away on blur.
+- The outline has the width of the glow, `4px` by default. It takes no layout
+  space, so focus moves nothing.
+- The outline sits outside the box of the control. A control that draws the
+  inset glow on web draws the outline inside its box, so that an
+  `overflow: hidden` ancestor does not clip it.
+- The outline color is the theme's `focusOutline` color. The key is optional:
+  when it is unset, the outline takes the glow color. A control's own glow
+  color wins over both.
+- A theme sets `focusOutline` when the outline needs more contrast than the
+  soft glow. An example is a dark theme, where a focus indicator needs 3:1 over
+  the dark surfaces (WCAG 2.1 — 1.4.11).
+- The `outline` and `none` indicators draw no focus outline. The control keeps
+  the platform's focus behavior.
+- Decision: the native mark is an outline, not a shadow. React Native draws an
+  outline on every Android version that it supports, while an outer shadow
+  needs Android 9 (API 28) and an inset shadow needs Android 10 (API 29).
+- A control shows the outline only when the platform reports its focus.
+  Android reports focus from every focusable view. On iOS, React Native 0.85
+  reports focus only from text inputs. So on iOS a text field shows the
+  outline, and a focused pressable shows the system focus ring of Full
+  Keyboard Access in its place.

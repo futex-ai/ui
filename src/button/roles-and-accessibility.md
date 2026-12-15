@@ -127,7 +127,10 @@ It is web-only — the mobile accessibility APIs model no "has popup" relationsh
   by `domBackendCss` for `:focus-visible` focus on web, including static HTML
   before hydration. It covers every tone — including `primary`, where a
   border-colour ring would be invisible — and suppresses the browser outline
-  only while the glow is active. Native keeps its platform focus affordance.
+  only while the glow is active. On native a focused button shows the
+  [native focus outline](../../docs/focus-indicators.md#native-focus-outline)
+  instead. On iOS a pressable reports no focus, so the system focus ring of
+  Full Keyboard Access shows there.
   The hook still listens for native web blur as well as React `onBlur`, so
   disabling and later re-enabling a focused button cannot restore stale
   interaction state.

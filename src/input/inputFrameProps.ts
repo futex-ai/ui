@@ -63,7 +63,7 @@ export type InputFrameProps = Omit<TextInputProps, "style"> & {
    * native outline — should opt in to keep a visible focus indicator (WCAG 2.1
    * 2.4.7). On a zero-padding `seamless` field the inset ring paints over the
    * text edges, so prefer reserving a little padding on the clipping ancestor
-   * where you can. Ignored on native, where the OS focus affordance applies.
+   * where you can. On native it draws the focus outline inside the box too.
    */
   focusRingInset?: boolean;
   /**

@@ -41,6 +41,17 @@ export type SharedUiColors = {
    */
   controlBorder: string;
   faint: string;
+  /**
+   * Colour of the native focus mark. On iOS and Android, `useFocusRing` marks
+   * a focused control with a 4px outline, because native has no CSS to paint
+   * the web glow. Optional: unset, the outline takes the glow colour, `primary`
+   * at the glow alpha. Set it when the outline needs more contrast than the
+   * soft glow, for example over the surfaces of a dark theme, where a focus
+   * indicator needs 3:1 (WCAG 2.1 — 1.4.11, AA). A control's own `color`
+   * option still wins, and its `alpha` option does not change this colour.
+   * The web glow does not use it.
+   */
+  focusOutline?: string;
   ink: string;
   ink2: string;
   muted: string;

@@ -177,7 +177,8 @@ test("every badge tone/variant pair meets WCAG 1.4.3 AA on its fill", () => {
   // badgeStyles.ts actually pairs these tokens, so together they prove the
   // rendered badge is AA. Every entry is a token key resolved through the theme
   // — including `onSolid`, the inverse-content color on the solid fills.
-  type Token = keyof SharedUiColors;
+  // Every preset sets each token here; the optional `focusOutline` is none.
+  type Token = Exclude<keyof SharedUiColors, "focusOutline">;
   const pairs: { label: string; text: Token; fill: Token }[] = [
     { label: "neutral/soft", text: "ink2", fill: "bg2" },
     { label: "primary/soft", text: "primaryDeep", fill: "primarySoft" },

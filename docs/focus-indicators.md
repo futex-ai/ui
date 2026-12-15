@@ -7,15 +7,13 @@ and the theme's `focusIndicator` sets the default for all of them. The
 `DateField` / `DateRangeField` composites do not forward a prop yet and follow
 the theme:
 
-| Value            | On web                                                                                                                       |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `ring` (default) | The shared glow, painted from CSS `:focus-visible`.                                                                          |
-| `outline`        | No glow. The browser's default outline stays, drawn on the visible box when focus and paint live on different elements.      |
-| `none`           | No focus styling at all: no glow, no browser outline, and no focus-only border or highlight (an input's active border, say). |
+| Value            | On web                                                                                                                       | On iOS and Android                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `ring` (default) | The shared glow, painted from CSS `:focus-visible`.                                                                          | The [native focus outline](#native-focus-outline) while the control has focus.               |
+| `outline`        | No glow. The browser's default outline stays, drawn on the visible box when focus and paint live on different elements.      | No outline. The platform's focus behavior stays.                                             |
+| `none`           | No focus styling at all: no glow, no browser outline, and no focus-only border or highlight (an input's active border, say). | No outline and no focus-only border. The platform's own focus ring, where it has one, stays. |
 
-A control's own prop wins over the theme in both directions. Native keeps the
-platform's focus behavior for every value; `none` only drops the focus-only
-border there.
+A control's own prop wins over the theme in both directions.
 
 `none` is for a control embedded in a surface that already shows focus — a
 search field inside a bar that highlights itself, a cell editor inside a grid
@@ -60,6 +58,52 @@ over it. A custom control built on `useFocusRing` gets the same modes through
 the hook's `indicator` option; gate any focus-only decoration it draws itself
 on the returned `indicator` as well as `focused`. The "Caller-owned indicator"
 story under Focus ring/Examples renders the search-bar pattern.
+
+## Native focus outline
+
+iOS and Android have no stylesheet to paint the glow, so `useFocusRing` draws
+the mark of the `ring` indicator itself. While a control has focus, the
+`focusRingVariables` that it spreads on its painted box hold a solid React
+Native outline. The outline is 4px wide (the hook's `width`) and sits outside
+the box. A control that draws the inset glow, with a negative `offset` or an
+input's `focusRingInset`, gets the outline inside its box, so that an
+`overflow: hidden` ancestor does not clip it. An outline takes no layout
+space, so focus moves nothing. On blur the outline goes away.
+
+Library controls get the outline with no extra prop. A custom control gets it
+when it spreads `onFocus`, `onBlur`, and `focusRingVariables`, as on web.
+`focusRingStyleFor` and the hook's `focusRingStyle` return the same outline on
+native, for a caller that applies the style itself while its control has
+focus. `focusRingStyleFor` reads no theme, so it takes the glow color of its
+own options.
+
+The outline takes the glow color unless the theme sets `colors.focusOutline`.
+Set that key when the outline needs more contrast than the soft glow, for
+example in a dark theme, where a focus indicator needs 3:1 over the dark
+surfaces (WCAG 2.1 — 1.4.11, AA). A control's own `color` option wins over the
+key, and its `alpha` option does not change the color of the key. The web glow
+does not use the key.
+
+```tsx
+import { focusRingColorFor } from "@firna/ui/focusRing";
+import { createSharedUiTheme, darkSharedUiTheme } from "@firna/ui/theme";
+
+// A stronger outline than the 35% glow: the dark preset's primary at 80%.
+const darkTheme = createSharedUiTheme(
+  {
+    colors: {
+      focusOutline: focusRingColorFor(darkSharedUiTheme.colors.primary, 0.8),
+    },
+  },
+  darkSharedUiTheme,
+);
+```
+
+The hook learns of focus from the `onFocus` and `onBlur` of the control.
+Android sends them from every focusable view. On iOS, React Native 0.85 sends
+them only from text inputs. So on iOS a focused text field shows the outline,
+and a focused pressable, such as a button or a switch, shows the system focus
+ring of Full Keyboard Access in its place.
 
 ## Web focus CSS and server rendering
 

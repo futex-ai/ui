@@ -1,7 +1,8 @@
 /**
  * The library stylesheet of the focus hosts, native resolution.
  *
- * Native draws no focus glow and has no stylesheet, so this hook does nothing.
+ * Native has no stylesheet: `useFocusRing` draws the native focus mark as an
+ * inline outline, so this hook does nothing.
  * The web sibling `focusRingStylesheet.web.ts` injects the stylesheet.
  */
 

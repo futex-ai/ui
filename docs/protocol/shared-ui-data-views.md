@@ -82,8 +82,9 @@ Required behavior:
   `List.onItemPress` or `ListItem.onPress` stay buttons.
 - On web, visual focus rings are `domBackendCss` `:focus-visible` rules.
   Pointer focus remains real for behavior while the browser owns modality;
-  keyboard input reveals the ring on the row that already holds focus. Native
-  keeps its platform focus behavior.
+  keyboard input reveals the ring on the row that already holds focus. On
+  native a focused row shows the
+  [native focus outline](shared-ui-theming.md#native-focus-outline).
 - `focusIndicator` is an explicit customization and must not be required to
   suppress rings after ordinary pointer interaction. `outline` restores the
   browser's default keyboard-focus outline; `none` removes it for a list whose
