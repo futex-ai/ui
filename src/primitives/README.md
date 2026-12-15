@@ -225,6 +225,11 @@ contravariant in their parameter: `HostElement` is React Native's
 type worlds against the real `react-native` declarations and fails if an
 assignment stops working.
 
+A member that React Native has and React Native Web lacks, such as
+`AccessibilityInfo.sendAccessibilityEvent`, is optional here, and the DOM
+backend leaves it out too. Shared code calls it with `?.`, so the web
+type-check pass rejects a call that would throw on the RNW route.
+
 Two deliberate departures from React Native's shape, both web-only and both
 already honoured by the current backend: the CSS keys in `style.ts`'s
 `WebOnlyStyle` (`transition`, `backgroundImage`, `touchAction`, …) and the extra `position`

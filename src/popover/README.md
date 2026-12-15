@@ -191,8 +191,8 @@ const [open, setOpen] = useState(false);
 ```
 
 Web-only props (`align`, `minWidth`, `manageFocus`, `initialFocusRef`, `zIndex`)
-and native-only props (`title`, `dismissLabel`, `hideSheetHeader`) are ignored on
-the other platform. `align` accepts `"start" | "center" | "end"` (default
+and native-only props (`title`, `dismissLabel`, `hideSheetHeader`,
+`backdropLabel`) are ignored on the other platform. `align` accepts `"start" | "center" | "end"` (default
 `"end"`); `"center"` currently falls back to `"start"` until the placement engine
 gains center support.
 

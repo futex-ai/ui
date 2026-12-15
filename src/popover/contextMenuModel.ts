@@ -12,6 +12,8 @@ import type { DropdownListEntry, DropdownPoint } from "../dropdown";
 export type ContextMenuProps = {
   /** Accessible name for the menu surface; the native sheet's default title. */
   accessibilityLabel: string;
+  /** Native sheet: screen-reader name of the dimmed area. Default `"Close"`. */
+  backdropLabel?: string;
   entries: DropdownListEntry[];
   /** Body cap. Defaults to 320. */
   maxHeight?: number;

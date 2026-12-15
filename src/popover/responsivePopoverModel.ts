@@ -36,6 +36,8 @@ export type ResponsivePopoverProps = {
   align?: "center" | "end" | "start";
   /** Web anchor the popover measures against; ignored on native. */
   anchorRef: RefObject<View | null>;
+  /** Native sheet: screen-reader name of the dimmed area. Default `"Close"`. */
+  backdropLabel?: string;
   /** Body: a node, or a render function given the per-platform content state. */
   children: ReactNode | ((state: ResponsivePopoverContentState) => ReactNode);
   /** Native sheet dismiss control label. Default `"Cancel"`. */

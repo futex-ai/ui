@@ -8,6 +8,11 @@ import { LabelInfo } from "../input";
 import { useSharedUiTheme } from "../theme";
 import { useTouchSurface } from "../touchSurface";
 
+import {
+  ComboboxMultiSelectBox,
+  comboboxChipTouch,
+  comboboxFieldProps,
+} from "./ComboboxMultiSelectBox";
 import { ComboboxPopover } from "./ComboboxPopover";
 import { DropdownList } from "./DropdownList";
 import { comboboxInputA11y } from "./comboboxModel";
@@ -59,6 +64,7 @@ export function ComboboxMultiSelect({
     activeDescendant,
     anchorRef,
     autoFocusAtRef,
+    closeResults,
     describedByA11y,
     entries,
     errorId,
@@ -71,6 +77,7 @@ export function ComboboxMultiSelect({
     listId,
     navigation,
     open,
+    openResults,
     query,
     setOpen,
     setQuery,
@@ -122,11 +129,12 @@ export function ComboboxMultiSelect({
         </View>
       ) : null}
       <View ref={anchorRef} style={styles.wrap}>
-        <Pressable
+        <ComboboxMultiSelectBox
           {...focus.focusRingProps}
+          onEscape={open ? closeResults : undefined}
           onPress={() => {
             inputRef.current?.focus();
-            setOpen(true);
+            openResults();
           }}
           style={[
             styles.control,
@@ -137,11 +145,18 @@ export function ComboboxMultiSelect({
                 : null,
             focus.focusRingVariables,
           ]}
-          tabIndex={-1}
         >
           {visibleSelected.map((option) => (
-            <View key={option.value} style={styles.chip}>
-              <Text numberOfLines={1} style={styles.chipText}>
+            <View
+              key={option.value}
+              pointerEvents={comboboxChipTouch.chip}
+              style={styles.chip}
+            >
+              <Text
+                numberOfLines={1}
+                pointerEvents={comboboxChipTouch.text}
+                style={styles.chipText}
+              >
                 {option.label}
               </Text>
               {singleLine ? null : (
@@ -164,7 +179,10 @@ export function ComboboxMultiSelect({
             </View>
           ))}
           {hiddenSelectedCount > 0 ? (
-            <View style={[styles.chip, styles.chipSummary]}>
+            <View
+              pointerEvents={comboboxChipTouch.text}
+              style={[styles.chip, styles.chipSummary]}
+            >
               <Text
                 accessibilityLabel={`${hiddenSelectedCount} more selected`}
                 style={styles.chipText}
@@ -186,7 +204,7 @@ export function ComboboxMultiSelect({
               accessibilityLabel === undefined && label ? labelId : undefined
             }
             aria-required={required}
-            onChangeText={setQuery}
+            {...comboboxFieldProps({ onQueryChange: setQuery, openResults })}
             onBlur={() => {
               focus.onBlur();
               // An in-place editor can mount during pointer-down. Ignore the
@@ -198,7 +216,7 @@ export function ComboboxMultiSelect({
             }}
             onFocus={(event) => {
               focus.onFocus(event);
-              setOpen(true);
+              openResults();
             }}
             placeholder={placeholder}
             placeholderTextColor={theme.colors.placeholder}
@@ -209,10 +227,10 @@ export function ComboboxMultiSelect({
             {...describedByA11y}
             {...navigation.keyProps}
           />
-        </Pressable>
+        </ComboboxMultiSelectBox>
         <ComboboxPopover
           anchorRef={anchorRef}
-          onClose={() => setOpen(false)}
+          onClose={closeResults}
           open={open}
         >
           {(placement) => (

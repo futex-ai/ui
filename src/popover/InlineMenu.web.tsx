@@ -36,6 +36,7 @@ import type { InlineMenuProps } from "./inlineMenuModel";
 const INLINE_MENU_MAX_HEIGHT = 320;
 
 export function InlineMenu({
+  backdropLabel,
   children,
   closeOnSelect,
   dismissLabel,
@@ -67,6 +68,7 @@ export function InlineMenu({
       {touch ? (
         <MenuSheet
           activeId={menuProps.activeId}
+          backdropLabel={backdropLabel}
           dismissLabel={dismissLabel}
           entries={menuEntries}
           highlightVariant={menuProps.highlightVariant}
@@ -93,6 +95,7 @@ export function InlineMenu({
 
 type InPlaceMenuProps = Omit<
   InlineMenuProps,
+  | "backdropLabel"
   | "children"
   | "closeOnSelect"
   | "dismissLabel"

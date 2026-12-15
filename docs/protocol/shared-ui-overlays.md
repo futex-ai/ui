@@ -52,6 +52,17 @@ Required behavior:
   focus glow, with autofocus support for controls mounted as active editors.
   Focusing a chip multi-select search input must open its option list, and
   pressing anywhere on the control must return focus to that input.
+- On native, a screen reader reaches a chip multi-select's search input and
+  each chip's remove control as separate items. The part of the control that
+  only returns focus to the input is no screen-reader item.
+- On native, while a chip multi-select's option list is open, the VoiceOver
+  escape gesture from inside the control closes that list and moves the screen
+  reader to its search input. From elsewhere in a shared dialog or bottom
+  sheet, the gesture closes the most recently opened list first. While the
+  list is closed, the gesture passes to the dialog around the control.
+- On native, typing in a chip multi-select's search input, or pressing it,
+  opens the option list, also while the input keeps its focus after the list
+  closed.
 - Size chip multi-selects from the shared control scale and provide a
   fixed-height single-line mode for dense table or data-grid editors, so their
   chips cannot expand over neighboring rows; summarize overflow selections and

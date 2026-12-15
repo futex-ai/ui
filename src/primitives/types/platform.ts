@@ -111,6 +111,15 @@ export interface AccessibilityInfoStatic {
   isScreenReaderEnabled(): Promise<boolean>;
   /** Speaks `announcement` without moving focus. */
   announceForAccessibility(announcement: string): void;
+  /**
+   * Sends an accessibility event for a host component, such as `"focus"`,
+   * which moves the screen reader to it. Native only: React Native Web 0.21
+   * lacks it, and so does the DOM backend, so call it with `?.`.
+   */
+  sendAccessibilityEvent?(
+    target: unknown,
+    eventType: "click" | "focus" | "viewHoverEnter" | "windowStateChange",
+  ): void;
   /** Subscribes to an accessibility setting change. */
   addEventListener(
     eventName: "reduceMotionChanged" | "screenReaderChanged",

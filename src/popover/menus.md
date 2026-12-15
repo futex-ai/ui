@@ -124,8 +124,10 @@ through `Sheet`: a modal dialog named by the menu `label`, with a visible
 rows of at least 44px. It opens without an active row, and the arrow keys
 still move one. The keys stay on the focused list, so Tab reaches the close
 control and Enter there closes the sheet. The sheet keeps the modal behaviour:
-the focus trap, Escape, a backdrop press, Android back, and focus return to the
-trigger.
+the focus trap, Escape, a backdrop press, Android back, the VoiceOver escape
+gesture, and focus return to the trigger. On native, a screen reader reaches
+each row, and the dimmed area is a button named by `backdropLabel` (default
+`"Close"`).
 
 `InlineMenuSheet` draws the same sheet open in place, for static and
 server-rendered HTML such as a phone mockup: a backdrop, the grip, the title,

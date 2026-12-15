@@ -42,6 +42,8 @@
   - The custom rule or grep test from line 129 of `plans/wcag-2-1-accessibility.md`: it fails the goal, because it does not give the `typescript-eslint` rules.
 - **Wider fix:** None. Options B and C add a lint, which is itself the detection fix for each class of problem that its rules cover.
 - **Previous examples:** Line 129 of `plans/wcag-2-1-accessibility.md` found the same gap. Commit `3e15cb6` of the earlier `agents-md` migration raised it as a decision.
-- **Related:** `plans/follow-ups/source-files-pass-line-cap.md`: work that waits for this answer. Its recommended option adds the ESLint rule `max-lines` to the configuration of option B here.
+- **Related:**
+  - `plans/follow-ups/source-files-pass-line-cap.md`: work that waits for this answer. Its recommended option adds the ESLint rule `max-lines` to the configuration of option B here.
+  - `plans/follow-ups/native-render-tests-skip-device-delivery-rules.md`: work that waits for this item. Its **Left out** names a lint rule against a raw `onAccessibilityEscape` handler, which needs the lint step of this item.
 - **Recommendation:** B. It meets the `typescript` skill rule, and a baseline that only shrinks keeps the first change at Medium effort. C protects the code a little more, but its rules have almost no raw DOM JSX to check.
 - **Action:** ask the user, because the recommended option adds a new lint, and the always-on rules reserve that choice for the user.

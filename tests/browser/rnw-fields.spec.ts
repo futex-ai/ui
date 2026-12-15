@@ -104,7 +104,11 @@ for (const renderer of ["rnw", "dom"] as const) {
       });
     }
 
-    test("ArrowDown reopens the combobox after Escape", async ({ page }) => {
+    test("ArrowDown reopens the combobox after Escape, and no close throws", async ({
+      page,
+    }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (error) => errors.push(error.message));
       await openRnwFixture(page, script);
       const combobox = page.getByRole("combobox", { name: "Categories" });
       const list = page.getByRole("listbox", { name: "Categories" });
@@ -118,6 +122,11 @@ for (const renderer of ["rnw", "dom"] as const) {
       await page.keyboard.press("ArrowDown");
       await expect(list).toBeVisible();
       await expect(combobox).toBeFocused();
+
+      // A press outside the results closes them too.
+      await page.mouse.click(4, 4);
+      await expect(list).toBeHidden();
+      expect(errors).toEqual([]);
     });
 
     for (const { action, name, ref, role } of hostRefs) {

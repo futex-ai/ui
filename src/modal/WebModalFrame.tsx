@@ -15,6 +15,9 @@
  *
  * `accessibilityViewIsModal` confines assistive tech to the surface (works
  * natively, unlike RNW — hence the web frame's manual `inert` focus trap).
+ * The VoiceOver escape gesture first closes the most recently opened combobox
+ * results or dialog inside the frame (`escapeGesture.ts`). Then it closes both
+ * placements under the same policy as Android back.
  */
 import { useCallback, useMemo, useRef } from "react";
 import {
@@ -28,6 +31,12 @@ import {
   View,
 } from "../primitives/reactNative";
 
+import {
+  EscapeLayerParent,
+  escapeGestureProps,
+  useEscapeLayer,
+} from "../escapeGesture";
+import { dispatchEscape } from "../escapeLayer";
 import { BottomSheetShell } from "../sheet/BottomSheetShell";
 import type { BottomSheetHandle } from "../sheet/BottomSheetShell";
 import type { SharedUiTheme } from "../theme";
@@ -40,6 +49,7 @@ import type { WebModalCloseSource } from "./webModalModel";
 
 export function WebModalFrame({
   accessibilityLabel,
+  backdropLabel,
   body,
   children,
   closeDisabled = false,
@@ -89,6 +99,12 @@ export function WebModalFrame({
     },
     [closeDisabled, dismissible, placement],
   );
+  // The bottom sheet holds its own escape layer. While the centered dialog is
+  // open, it is a layer of the escape stack, and the overlays inside it stay
+  // above it, so its escape gesture closes them first.
+  const escapeLayer = useEscapeLayer(
+    !sheet && visible ? () => requestClose("escape") : undefined,
+  );
 
   const header = (
     <View style={[styles.header, headerStyle]}>
@@ -119,6 +135,7 @@ export function WebModalFrame({
     // the shared shell; the modal only injects its own chrome (header/footer).
     return (
       <BottomSheetShell
+        backdropLabel={backdropLabel}
         dismissible={canDismiss}
         footer={footerBlock}
         header={header}
@@ -157,21 +174,26 @@ export function WebModalFrame({
         <View
           accessibilityLabel={accessibilityLabel ?? title}
           accessibilityViewIsModal
+          // iOS offers the escape gesture to the focused element and then to
+          // each view above it, and this view holds every item of the dialog.
+          {...escapeGestureProps(dispatchEscape)}
           style={[
             styles.surface,
             { maxWidth: webModalMaxWidth(size) },
             surfaceStyle,
           ]}
         >
-          {header}
-          {scroll ? (
-            <ScrollView contentContainerStyle={[styles.body, bodyStyle]}>
-              {content}
-            </ScrollView>
-          ) : (
-            <View style={[styles.body, bodyStyle]}>{content}</View>
-          )}
-          {footerBlock}
+          <EscapeLayerParent value={escapeLayer}>
+            {header}
+            {scroll ? (
+              <ScrollView contentContainerStyle={[styles.body, bodyStyle]}>
+                {content}
+              </ScrollView>
+            ) : (
+              <View style={[styles.body, bodyStyle]}>{content}</View>
+            )}
+            {footerBlock}
+          </EscapeLayerParent>
         </View>
       </KeyboardAvoidingView>
     </Modal>

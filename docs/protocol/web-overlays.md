@@ -28,6 +28,7 @@ platforms.
   disabled.
 - A dialog with closing disabled rejects every close action.
 - Dialogs expose accessible names from their titles.
+- A visible dialog title is a heading for assistive technology.
 - Close controls expose accessible labels.
 - Web dialogs expose modal dialog semantics to assistive technology.
 
@@ -155,6 +156,32 @@ The public web portal renders no content on native.
 
 Decision: Keep the platform modal path instead of building a native stack,
 because the operating system already provides modality.
+
+- A screen reader reaches each title, field, and button of a native dialog as
+  a separate item, in both placements.
+- The VoiceOver escape gesture is a close request on native, under the same
+  close policy as Escape.
+- On native, the escape gesture from inside the open result list of a
+  combobox closes that list.
+- From elsewhere in a native dialog, the escape gesture first closes the most
+  recently opened combobox result list or dialog inside that dialog, as Escape
+  does on web. A list or dialog that opens in the same update as the dialog
+  around it counts as opened after it.
+- While a native bottom sheet can be dismissed, its backdrop is a button for
+  screen readers. The caller can name it, and the default name is "Close".
+- Activating that button with a screen reader closes the sheet as a backdrop
+  press does.
+- While a native bottom sheet cannot be dismissed, its backdrop is no
+  screen-reader item.
+- The grip of a native bottom sheet is no screen-reader item, because the
+  sheet has one height.
+- The backdrop of a web dialog and of a native centered dialog stays hidden
+  from assistive technology.
+
+Decision: On native, expose the bottom-sheet backdrop as a button instead of
+hiding it as web does, because a native sheet can hide its close control and a
+phone has no Escape key. The backdrop then gives every screen-reader user a way
+to close the sheet.
 
 ## Live Overlays
 

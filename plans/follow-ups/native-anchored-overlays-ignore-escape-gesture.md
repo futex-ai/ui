@@ -1,0 +1,32 @@
+# Native anchored overlays ignore the escape gesture
+
+- **Severity:** Medium. **Effort:** Medium. **Confidence:** Medium. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-13, from branch `calummoore/native-sheets-reachable`, review round 2: the follow-up of the finding that the modal README overstated which native overlays take the escape gesture.
+- **Location:** `src/dropdown/DropdownPortal.tsx:84-110` (native anchored dropdowns and popovers), `src/date/DatePickerOverlay.tsx:50-87` (the native calendar date sheet: its `Modal`, backdrop, and sheet); `docs/protocol/web-overlays.md` (the section "Native Dialogs", which lists the native overlays that take the gesture).
+- **Reason:** Making these overlays take the gesture adds a native requirement to the protocol, which needs the user.
+
+- **Terms:**
+  - **VoiceOver escape gesture:** the iOS screen-reader gesture that dismisses a view, a Z drawn with two fingers.
+  - **Escape-layer stack:** the stack in `src/escapeLayer.ts`. Each open overlay pushes a layer, and `dispatchEscape()` closes the most recently opened one.
+- **Background:** Firna's native dialogs, bottom sheets, and combobox results take the VoiceOver escape gesture through the escape-layer stack and `escapeGestureProps` in `src/escapeGesture.ts`, and `docs/protocol/web-overlays.md` lists exactly those. The native anchored dropdowns and popovers (`DropdownPortal`) and the native calendar date sheet draw their own transparent `Modal` with no handler and no layer. React Native emits `onRequestClose` on iOS only for a swipe of a page sheet, not for the escape gesture (`node_modules/react-native/React/Fabric/Mounting/ComponentViews/Modal/RCTModalHostViewComponentView.mm:75-76`, `:324-340`).
+- **Problem:** On iOS, the escape gesture does nothing in an open native anchored dropdown, popover, or calendar date sheet. In a render over the stand-ins of `tests/unit/native/`, the gesture from a dialog control went to the dialog's close request, not to an anchored dropdown open over the dialog. So the gesture closes the dialog and the dropdown together, or nothing when the caller refuses the close, and nobody checked this on a device.
+- **Screenshot:** None taken. The problem shows only on an iOS device, and nobody ran one.
+- **Impact if no action:** A VoiceOver user must find a close control to leave these overlays, and the anchored dropdown also hides its close target (`plans/follow-ups/native-dropdown-hides-its-rows-from-voiceover.md`).
+- **Root question:** Which native overlays take the VoiceOver escape gesture?
+- **Options:**
+  - **A.** Keep the list as it is, and record in `docs/protocol/web-overlays.md` that the anchored overlays and the calendar date sheet do not take the gesture. Cost: VoiceOver users keep the gap. Effort: Small.
+  - **B.** Give `DropdownPortal` an escape layer and `escapeGestureProps(dispatchEscape)` on its layer view. The calendar sheet's backdrop and sheet are sibling views, so wrap them in one view with the same layer and props. Add both to the protocol list and to `tests/unit/nativeEscapeOrder.test.ts`. Cost: a requirement change and a device check. Effort: Medium.
+  - **C.** Build one native overlay host around React Native's `Modal` that joins the stack and takes the gesture, and draw the centred dialog, `BottomSheetShell`, `DropdownPortal`, and the calendar date sheet through it. Cost: four call sites and their tests change. Effort: Medium.
+- **Left out:** routing the gesture through `onRequestClose`: iOS does not emit it for the gesture.
+- **Wider fix:** C. Every native overlay `Modal` then takes the gesture through one host.
+- **Previous examples:** The native bottom sheet and the centred dialog took no escape gesture until the branch that added this item.
+- **Related:**
+  - `plans/follow-ups/native-dropdown-hides-its-rows-from-voiceover.md`: both items change the native `DropdownPortal`.
+  - `plans/follow-ups/native-calendar-backdrop-has-no-button-role.md`: both items change the calendar date sheet.
+  - `plans/follow-ups/same-render-dropdown-takes-escape-after-dialog.md`: an overlay layer needs the same parent rule on web.
+  - `plans/follow-ups/native-render-tests-skip-device-delivery-rules.md`: its nested-modal rule decides what the new tests prove.
+  - `plans/follow-ups/android-back-closes-dialog-over-open-results.md` and `plans/follow-ups/refused-native-sheet-close-leaves-empty-modal.md`: the host of C would own the close routes that those items change.
+  - `plans/follow-ups/native-combobox-results-ignore-outside-press.md`: its option C adds one more native overlay `Modal`, which would need the same gesture.
+- **Recommendation:** C. One host keeps every native overlay on the same rule.
+- **Action:** decide after merge, because the options change a native requirement of the protocol, which needs the user.

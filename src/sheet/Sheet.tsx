@@ -24,6 +24,7 @@ import type { SheetProps } from "./types";
  * body may be a node or a `({ close, maxHeight }) => node` render function.
  */
 export function Sheet({
+  backdropLabel,
   children,
   dismissLabel = "Cancel",
   hideHeader = false,
@@ -74,6 +75,7 @@ export function Sheet({
 
   return (
     <BottomSheetShell
+      backdropLabel={backdropLabel}
       header={header}
       label={label}
       maxHeight={cap}
