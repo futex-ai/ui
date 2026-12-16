@@ -234,8 +234,9 @@ See the [variants guide](variants.md#seamless-invisible-variant).
   indicator. The clear and suffix buttons keep the browser outline in every
   mode. On native, in the default `ring` mode, a focused frame shows the
   [native focus outline](../../docs/focus-indicators.md#native-focus-outline),
-  inside the frame when `focusRingInset` is set. The `outline` and `none` modes
-  draw no outline on native.
+  inside the frame when `focusRingInset` is set. A frame whose `style` clips
+  keeps the outline on the frame and clips its content with an inner view. The
+  `outline` and `none` modes draw no outline on native.
 
 ## Theming
 

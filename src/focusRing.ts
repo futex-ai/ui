@@ -17,7 +17,7 @@ import {
   type FocusRingHostProps,
   type FocusRingTarget,
 } from "./focusRingHost";
-import { focusMarkStyleFor, focusRingOutlineFor } from "./focusRingStyle";
+import { focusMarkStyleFor } from "./focusRingStyle";
 import { useFocusRingStylesheet } from "./focusRingStylesheet";
 import {
   webFocusTarget,
@@ -180,21 +180,25 @@ export function useFocusRing(options: FocusRingOptions = {}) {
     options.color === undefined && theme.focusOutline !== undefined
       ? theme.focusOutline
       : glowColor;
-  const outline = useMemo(
-    () => focusRingOutlineFor(outlineColor, width, offset),
-    [outlineColor, width, offset],
+  // The mark of the platform, built once. On native the focused
+  // `focusRingVariables` is this same outline.
+  const focusMark = useMemo(
+    () => focusMarkStyleFor({ glowColor, outlineColor, width, offset }),
+    [glowColor, outlineColor, width, offset],
   );
-  const focusRingVariables = useMemo<FocusRingVariables>(() => {
-    if (!ringEnabled) return EMPTY_RING_VARIABLES;
-    if (Platform.OS !== "web") {
-      return focusState.focused ? outline : EMPTY_RING_VARIABLES;
-    }
-    return focusRingCssVariablesFor(color, width, alpha) as FocusRingVariables;
-  }, [ringEnabled, focusState.focused, outline, color, width, alpha]);
+  // The web stylesheet paints the glow from these values, so focus does not
+  // change them.
+  const webVariables = useMemo(
+    () => focusRingCssVariablesFor(color, width, alpha) as FocusRingVariables,
+    [color, width, alpha],
+  );
+  const nativeVariables = focusState.focused ? focusMark : EMPTY_RING_VARIABLES;
+  const focusRingVariables =
+    Platform.OS === "web" ? webVariables : nativeVariables;
   const focusRingStyle = useMemo<ViewStyle>(() => {
     if (!ringEnabled) return EMPTY_RING_STYLE;
-    return focusMarkStyleFor({ glowColor, outlineColor, width, offset });
-  }, [ringEnabled, glowColor, outlineColor, width, offset]);
+    return focusMark;
+  }, [ringEnabled, focusMark]);
   const focusRingProps = useMemo<FocusRingHostProps>(
     () =>
       Platform.OS === "web"

@@ -37,7 +37,7 @@
   - Six public refs call the hook:
     - `LinkButton.linkRef`, through the link host, at `src/primitives/link.web.tsx:111`.
     - `Button.buttonRef`, at `src/button/Button.tsx:83`.
-    - `Input.inputRef`, through the text-field seam, at `src/primitives/textField.web.tsx:32`. `InputFrame` merges that ref by hand before it reaches the seam, at `src/input/InputFrame.tsx:86-96`.
+    - `Input.inputRef`, through the text-field seam, at `src/primitives/textField.web.tsx:32`. `InputFrame` merges that ref by hand before it reaches the seam, at `src/input/InputFrame.tsx:87-97`.
     - `DropdownList.listRef`, at `src/dropdown/DropdownList.tsx:142`.
     - `DropdownSelector.triggerRef`, at `src/dropdown/useDropdownSelectorState.ts:56`.
     - `WebModalHeaderButton.buttonRef`, at `src/modal/WebModalHeaderButton.tsx:68`. `@firna/ui/modal` exports the component through `src/modal/index.ts:2`.

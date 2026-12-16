@@ -13,7 +13,6 @@ import {
   type GestureResponderEvent,
   type StyleProp,
   Text,
-  View,
   type ViewStyle,
 } from "../primitives/reactNative";
 import { TextField } from "../primitives/textField";
@@ -21,6 +20,7 @@ import { TextField } from "../primitives/textField";
 import type { ControlSize } from "../controlSize";
 import { withDragSelectableIgnore } from "../drag-select/dragSelectableIgnore";
 import { type FocusIndicator, useFocusRing } from "../focusRing";
+import { FocusFrameView } from "../focusFrameView";
 import { useSharedUiTheme } from "../theme";
 
 import { createInspectorStyles } from "./inspectorStyles";
@@ -49,6 +49,11 @@ export type NumberScrubberProps = {
   /** Density. Defaults to `md`. */
   size?: ControlSize;
   focusIndicator?: FocusIndicator;
+  /**
+   * Style for the field's box. On iOS and Android, a style that clips keeps the
+   * box and the focus outline on the field and clips its content with an inner
+   * view.
+   */
   style?: StyleProp<ViewStyle>;
   /** Test identifier forwarded to the root element (`data-testid` on web). */
   testID?: string;
@@ -116,8 +121,10 @@ export function NumberScrubber({
     [commit, sensitivity, step],
   );
 
+  // On native, when a caller `style` clips, the clip moves to an inner view, so
+  // that the focus outline sits on a view that does not clip.
   return (
-    <View
+    <FocusFrameView
       {...withDragSelectableIgnore(focus.focusRingProps)}
       onMoveShouldSetResponder={(event: GestureResponderEvent) => {
         if (disabled || !onValueChange) {
@@ -188,6 +195,6 @@ export function NumberScrubber({
           {unit}
         </Text>
       ) : null}
-    </View>
+    </FocusFrameView>
   );
 }

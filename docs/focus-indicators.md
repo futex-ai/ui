@@ -84,7 +84,10 @@ the move takes out of the window loses its focus, and the keyboard closes. So
 in a custom control that wraps a text field, paint the border, the background,
 and the outline on an outer view with no `overflow: hidden`. Clip the content
 with an inner view, which can take the inner corner radius. The rich text
-editor and the single-line chip multi-select are built this way.
+editor and the single-line chip multi-select are built this way. An input frame
+or a number scrubber whose `style` clips splits the same way on iOS and
+Android: the clip, the padding, and the layout of its content move to an inner
+view.
 
 The outline takes the glow color unless the theme sets `focusOutline`. Set
 that key when the outline needs more contrast than the soft glow, for example

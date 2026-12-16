@@ -3,14 +3,14 @@
 - **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-12-16, from the branch `calummoore/native-focus-glow`, the check of review finding 6, a problem outside the scope.
-- **Location:** `docs/protocol/shared-ui-theming.md:21-26`, `docs/focus-indicators.md:121-122`, `src/focusRingCss.ts:22-44` (`rgbChannels` and `focusRingColorFor`), `src/primitives/dom/shadowColor.ts`.
+- **Location:** `docs/protocol/shared-ui-theming.md:21-26`, `docs/focus-indicators.md:124-125`, `src/focusRingCss.ts:22-44` (`rgbChannels` and `focusRingColorFor`), `src/primitives/dom/shadowColor.ts`.
 - **Reason:** Both doc lines are the same on `origin/main`, and the protocol line is a requirement, so its change needs the user.
 
 - **Terms:**
   - **Focus alpha:** the opacity, 0.35 by default, at which the focus glow and the native focus outline draw the theme's `colors.primary`. The `alpha` option of `useFocusRing` changes it.
 - **Background:** `focusRingColorFor(color, alpha)` composes the focus color. It calls `rgbChannels`, which parses only a `#rgb` or `#rrggbb` color. For any other color string it returns the color unchanged. The provider serializes `--firna-focus-ring-color` through the same function, and the native outline uses it too. All four presets and Bookfolio use a hex `primary`.
 - **Problem:**
-  - The theming protocol says "On web the provider serializes it at alpha `0.35`" (`docs/protocol/shared-ui-theming.md:21-23`). The guide says that `--firna-focus-ring-color` is `colors.primary` "composed at the standard `0.35` alpha" (`docs/focus-indicators.md:121-122`).
+  - The theming protocol says "On web the provider serializes it at alpha `0.35`" (`docs/protocol/shared-ui-theming.md:21-23`). The guide says that `--firna-focus-ring-color` is `colors.primary` "composed at the standard `0.35` alpha" (`docs/focus-indicators.md:124-125`).
   - Both are false for a `primary` in another form, such as `rgb(79, 120, 100)`, `hsl(150, 21%, 39%)`, `#4f7864ff`, or `blue`. The glow is then opaque. A probe with `color: "blue"` and `alpha: 0.1` gave opaque `"blue"` on web and on native.
 - **Impact if no action:** A theme author with a `primary` that is not hex gets an opaque focus ring, and the docs say otherwise.
 - **Root question:** Which colors does the focus alpha change, and how does a theme author know?

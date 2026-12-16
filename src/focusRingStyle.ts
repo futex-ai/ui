@@ -57,7 +57,7 @@ export function focusMarkStyleFor({
   outlineColor,
   width = DEFAULT_FOCUS_RING_WIDTH,
   offset = 2,
-}: FocusMarkInput): ViewStyle {
+}: FocusMarkInput): FocusRingVariables {
   if (Platform.OS !== "web") {
     return focusRingOutlineFor(outlineColor, width, offset);
   }
@@ -68,7 +68,7 @@ export function focusMarkStyleFor({
     // Suppress the browser's default focus outline so the glow stands alone.
     outlineStyle: "none",
     boxShadow: `${inset}0 0 0 ${width}px ${glowColor}`,
-  } as unknown as ViewStyle;
+  } as unknown as FocusRingVariables;
 }
 
 /**

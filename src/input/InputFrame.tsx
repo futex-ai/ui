@@ -5,6 +5,7 @@ import { Pressable, View, type TextInput } from "../primitives/reactNative";
 import { TextField } from "../primitives/textField";
 
 import { useFocusRing } from "../focusRing";
+import { FocusFrameView } from "../focusFrameView";
 import { useSharedUiTheme } from "../theme";
 import { useTouchSurface } from "../touchSurface";
 
@@ -128,8 +129,10 @@ export function InputFrame({
     internalRef.current?.focus();
   };
 
+  // On native, when a caller `style` clips, the clip moves to an inner view, so
+  // that the focus outline sits on a view that does not clip.
   return (
-    <View
+    <FocusFrameView
       {...focus.focusRingProps}
       style={[
         styles.box,
@@ -224,6 +227,6 @@ export function InputFrame({
           style={[styles.iconButton, suffixIconStyle]}
         />
       ) : null}
-    </View>
+    </FocusFrameView>
   );
 }

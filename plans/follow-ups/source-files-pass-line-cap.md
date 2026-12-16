@@ -56,7 +56,7 @@
   - `plans/follow-ups/calendar-and-grid-controls-hide-focus.md`: the same file. Its option C changes `src/data-grid/DataGrid.tsx`, which has 493 lines, and splits it in the same change.
   - `plans/follow-ups/time-grid-event-click-creates-event.md`: the same file. Its option C changes `src/calendar/TimeGrid.tsx`, which has 387 lines, and splits it in the same change.
   - `plans/follow-ups/legacy-control-size-comments.md`: the same files and the same rule. That item changes comments in four files over 300 lines: `src/kanban/Kanban.tsx`, `src/sortable-list/SortableList.tsx`, `src/table/Table.tsx`, and `src/data-grid/DataGrid.tsx`. It reads the rule as a split before each change of such a file, which is how option A here works.
-  - `plans/follow-ups/rnw-focus-glow-drops-resting-shadow.md`: the same files. Its options B, C, and D change `src/focusRing.ts`, which has 327 lines. Its options B and E change `src/kanban/KanbanColumn.tsx`, which has 391 lines.
+  - `plans/follow-ups/rnw-focus-glow-drops-resting-shadow.md`: the same files. Its options B, C, and D change `src/focusRing.ts`, which has 297 lines and is under the cap. Its options B and E change `src/kanban/KanbanColumn.tsx`, which has 391 lines.
   - `plans/follow-ups/transport-scrubber-shrinks-to-knob.md`: the same file. It changes `src/video-editor/TransportBar.tsx`, which has 304 lines.
   - `plans/follow-ups/remaining-dense-action-targets.md`: the same file. It changes `src/sortable-list/SortableRow.tsx`, which has 335 lines.
   - `plans/follow-ups/delete-completed-plans.md`: the same file. It changes the comment at `src/stories/workflow.stories.tsx:293`, in a file with 379 lines.

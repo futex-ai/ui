@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
 - **Kind:** Fix after merge.
 - **Added:** 2026-12-16, from the branch `calummoore/native-focus-glow`, review finding 3.
-- **Location:** `src/focusRing.ts:245-259` (`onFocus` of `useFocusRing`), `src/focusRing.ts:234-244` (`clearFocus`, which the hook returns as `onBlur`), `src/focusRingWebTarget.ts:9-11` (`FocusEventLike`), `src/table/Table.tsx:286-330` (`PressableTableRow`), `src/rich-text/RichTextEditor.tsx:218` and `:291`, `tests/unit/nativeFocusRing.test.ts`, `tests/unit/native/nativeRender.ts:87-97` (`fire`).
+- **Location:** `src/focusRing.ts:249-263` (`onFocus` of `useFocusRing`), `src/focusRing.ts:238-248` (`clearFocus`, which the hook returns as `onBlur`), `src/focusRingWebTarget.ts:9-11` (`FocusEventLike`), `src/table/Table.tsx:286-330` (`PressableTableRow`), `src/rich-text/RichTextEditor.tsx:218` and `:291`, `tests/unit/nativeFocusRing.test.ts`, `tests/unit/native/nativeRender.ts:87-97` (`fire`).
 - **Reason:** Normal use does not meet the bug: only a focusable control inside a pressable row or card triggers it, and no Firna story and no Bookfolio screen nests one.
 
 - **Terms:**
@@ -25,9 +25,9 @@
   - **B.** Filter in the native branch of the hook: ignore a focus or blur event whose `target` is not its `currentTarget`. Native `Pressable` hosts then follow the rule of the web `Pressable`. Add the table case of A.
     - Keep a call with no event, because the native rich text editor reports focus with such calls at `src/rich-text/RichTextEditor.tsx:218` and `:291`.
     - `FocusEventLike` at `src/focusRingWebTarget.ts:9-11` has no `target`, so add it.
-    - `clearFocus` takes no event, and it is also the DOM blur listener at `src/focusRing.ts:234-249`. So native needs a blur handler of its own that reads the event.
+    - `clearFocus` takes no event, and it is also the DOM blur listener at `src/focusRing.ts:238-253`. So native needs a blur handler of its own that reads the event.
     - No library caller puts the hook's handlers on a wrapper view. `InputFrame`, `DateTrigger`, `ComboboxMultiSelect`, `TimelineClip`, `Heatmap`, `ChartHitLayer`, `ChartFrame`, and `List` put them on the focused view.
-    - `src/focusRing.ts` has 293 lines, and the TypeScript rules cap a file at 300. So B can need a split of the file.
+    - `src/focusRing.ts` has 297 lines, and the TypeScript rules cap a file at 300. So B can need a split of the file.
     - Effort: Small.
   - **C.** Keep `focused` true for a bubbled event. On native, set `focusVisible` only for the control's own event or a call with no event, and draw the outline from `focusVisible`. Cost: a border that a caller gates on `focused`, as the hook doc advises at `src/focusRing.ts:101-103`, still lights for the focus of a control inside it. A native `Pressable` then reports `focused` for the focus of a child, and a web `Pressable` does not. Effort: Small.
   - **D.** Mark the focus owner on native with a ref, which the hook adds to `focusRingProps` for a `self` host and to `focusTargetProps` for a `descendant` or `parent` target. Count an event only when `event.target` is that view. This also works when a caller puts the handlers on a wrapper. Cost: each caller that sets its own `ref` must merge refs, such as `InputFrame`, `DateTrigger`, `RadioCard`, and `SortableRow`. A missed merge drops the outline and gives no error. Effort: Medium.

@@ -110,6 +110,10 @@ export type InputFrameProps = Omit<TextInputProps, "style"> & {
   inputRef?: Ref<TextInput>;
   /** Style for the underlying `TextInput`. */
   inputStyle?: StyleProp<TextStyle>;
-  /** Style for the outer box. */
+  /**
+   * Style for the outer box. On iOS and Android, a style that clips keeps the
+   * box and the focus outline on the outer box and clips the content with an
+   * inner view.
+   */
   style?: StyleProp<ViewStyle>;
 };

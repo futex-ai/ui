@@ -1,0 +1,36 @@
+# Drag-select targets draw no Android focus outline
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Outside the scope.
+- **Added:** 2026-12-16, from the branch `calummoore/native-focus-glow`, the check of review finding 11, a problem outside the scope.
+- **Location:** `src/drag-select/DragSelectableContext.tsx:81-87` (`EMPTY_FOCUS_RING_STYLE`), `src/drag-select/DragSelectableContext.tsx:179-222` (the target that `useDragSelectableTarget` returns), `src/drag-select/dragSelectableTypes.ts:145-163` (the target type), `docs/protocol/drag-select.md:23-26`, `src/drag-select/README.md:233-243`, and the stories that spread a target: `src/stories/dragSelectExamples.tsx:152`, `src/stories/dragSelectControlledExample.tsx:190`, `src/stories/dragSelectNestedExample.tsx:76`, `src/stories/dragSelectRowDataExample.tsx:107`, `src/stories/dragSelectShellRow.tsx:118`, and `src/stories/panelResizeExamples.tsx:35`.
+- **Reason:** The branch that found the problem did not change drag-select. Its request, of 2026-12-15 from the Bookfolio app in `futex-ai/accounting`, covered the controls that spread `focusRingVariables`, and a drag-select target spreads none.
+
+- **Terms:**
+  - **Drag-select target:** an item of a drag-select group. `useDragSelectableTarget` returns its props, and the app spreads them on the item's view. Each target is a `checkbox` that the keyboard can focus.
+  - **Native focus outline:** the 4px React Native outline that `useFocusRing` puts in `focusRingVariables` on iOS and Android while a control with the `ring` indicator has focus.
+- **Background:**
+  - `useDragSelectableTarget` calls `useFocusRing` and returns the web focus marker in `a11yProps`, where the library stylesheet paints the glow from it. `a11yProps` holds no style.
+  - The target also has a `focusRingStyle` field, which is always an empty style. Commit `27db857` emptied it, because a consumer that applied it beside the marker got a second glow on web. The type comment (`src/drag-select/dragSelectableTypes.ts:154-158`), the code comment (`src/drag-select/DragSelectableContext.tsx:81-86`), the README (`src/drag-select/README.md:242-243`), and the protocol (`docs/protocol/drag-select.md:25-26`) say that it is always empty. The type comment also says that the earlier pattern `target.focused ? target.focusRingStyle : null` can be deleted.
+  - The target returns no `focusRingVariables`.
+  - Android sends focus events from every focusable view. On iOS, React Native 0.85.3 sends a focus event from a view only when the `enableImperativeFocus` flag is on (`node_modules/react-native/React/Fabric/Mounting/ComponentViews/View/RCTViewComponentView.mm:1710`), and the flag is off by default (`node_modules/react-native/ReactCommon/react/featureflags/ReactNativeFeatureFlagsDefaults.h:162-164`). So a focused iOS target shows the system focus ring of Full Keyboard Access, as `docs/protocol/shared-ui-theming.md:132-136` says for every pressable, and no option here changes iOS.
+  - For the same reason, a native render test can focus a target only on Android: `onAndroid` of `tests/unit/native/focusMarks.ts` sets the platform of the stand-ins.
+- **Problem:** On Android no stylesheet paints the glow, and the target gives the app no outline to apply. So a drag-select target that has keyboard focus on Android shows no Firna focus mark. Other Firna controls show the native focus outline there.
+- **Impact if no action:** A keyboard user of an Android app with a drag-select group cannot see which item has focus (WCAG 2.1 — 2.4.7 Focus Visible, AA).
+- **Root question:** How does a drag-select target with keyboard focus show the native focus outline on Android?
+- **Options:**
+  - **A.** Return the hook's native outline in the target's `focusRingStyle` on native, and keep it empty on web. Apps that kept the earlier pattern `target.focused ? target.focusRingStyle : null` then get the outline on Android, because `focused` is true while an Android target has focus. Update the type comment, the code comment, the README, the protocol, and the six stories, and add a native render case on Android. Cost: the four comments and docs told apps to delete the pattern, so apps may have deleted it. Effort: Small.
+  - **B.** Add `focusRingVariables` to the target, as `useFocusRing` returns it, and ask apps to spread it on the item's style. Update the type, the README, the protocol, and the six stories, and add a native render case on Android. Cost: each app must add the spread. Effort: Small.
+  - **C.** Add a library view, for example `DragSelectableTarget`, that calls `useDragSelectableTarget`, spreads its props, and merges the outline into the app's `style`. Cost: a new public component with a story, web parity, docs, and a native render case on Android, and apps must move to it. Effort: Medium.
+- **Left out:**
+  - A native-only marker: React Native has no stylesheet to read one.
+  - A `style` in `a11yProps`: the app's own `style` prop, which follows the spread, replaces it, as at `src/stories/dragSelectRowDataExample.tsx:107`.
+- **Wider fix:** None. The class is a control that calls `useFocusRing` but passes neither output on, and this is its only case in `src`: each other caller reads `focusRingVariables` or `focusRingStyle`.
+- **Previous examples:** Commit `27db857` emptied the target's `focusRingStyle` for the web glow.
+- **Related:**
+  - `plans/follow-ups/focus-mark-colors-resolve-twice.md`: its option C removes the hook's `focusRingStyle`, which option A here hands out. Both items cite commit `27db857`.
+  - `plans/follow-ups/native-outline-can-move-focused-fields.md`: its options B, D, and F put a resting outline in the native `focusRingVariables`, and option B here spreads that value on each item. An item that clips would then hold an iOS container from its first render.
+  - `plans/follow-ups/web-focused-counts-descendant-focus.md`: it cites the handlers of the target at `src/drag-select/DragSelectableContext.tsx:196` and the target's `focused`, which option A here relies on.
+  - `plans/follow-ups/native-render-tests-skip-device-delivery-rules.md`: its platform rule decides how a test may focus a target.
+- **Recommendation:** B. It gives the target the same output as every other control that shows the native outline.
+- **Action:** fix after merge, apply B, because a Rare product bug of Medium severity can wait, and the change reaches drag-select, which the branch did not change.
