@@ -36,7 +36,7 @@
   - `plans/follow-ups/native-anchored-overlays-ignore-escape-gesture.md`: its tests of overlays in their own `Modal` depend on the nested-modal rule.
   - `plans/follow-ups/native-dropdown-hides-its-rows-from-voiceover.md` and `plans/follow-ups/native-calendar-backdrop-has-no-button-role.md`: their tests depend on the `accessibilityViewIsModal` rule.
   - `plans/follow-ups/native-outline-lights-the-ancestor-row.md`: its regression test needs the bubbling rule, or an event that the test builds by hand.
-  - `plans/follow-ups/native-outline-can-move-focused-fields.md`: its option C adds a native render check over the library ring hosts with the helpers that option A here changes. That check needs no model of Fabric's flattening, because a view that clips always forms a stacking context (`node_modules/react-native/ReactCommon/react/renderer/components/view/ViewShadowNode.cpp:58`), and `assertSplit` in `tests/unit/nativeFocusClip.test.ts` already works.
+  - `plans/follow-ups/native-outline-can-move-focused-fields.md`: its task changes the rest and blur checks of the native render tests and the readers in `tests/unit/native/focusMarks.ts`, beside the helpers that option A here changes. Make both changes in one pass when both go ahead.
   - `plans/follow-ups/native-combobox-results-ignore-outside-press.md`: its option B draws a press catcher that must not take the presses of the field or the rows, the press-target rule that option A here applies through `tapOn`.
   - `plans/follow-ups/drag-select-targets-skip-native-outline.md`: a test of its fix focuses a view that is not a text input, so the platform rule of option A lets it run only on Android.
 - **Recommendation:** A. It moves the device rules into the test helpers once.

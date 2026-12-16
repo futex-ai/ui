@@ -23,7 +23,6 @@
 - **Previous examples:** None found.
 - **Related:**
   - `plans/follow-ups/web-focus-glow-below-three-to-one.md`: both items edit the protocol bullet at `docs/protocol/shared-ui-theming.md:21-26`, and both concern `src/focusRingCss.ts`.
-  - `plans/follow-ups/native-outline-default-contrast.md`: its **Terms** and its option C depend on the colors to which `focusRingColorFor` applies the alpha. Options B and C here change that on native too.
   - `plans/follow-ups/set-native-props-drops-style-values.md`: one of its options moves `src/primitives/dom/shadowColor.ts`, which option B here also moves. Make the moves in one pass when both go ahead.
 - **Recommendation:** B. It makes the alpha work for the color forms that themes use, and it keeps one meaning on both platforms.
 - **Action:** decide after merge, because the recommended option B changes the focus color of a theme whose `primary` is not hex, and it keeps the note of A for named colors, so it also narrows the alpha requirement of the theming protocol on `origin/main`.

@@ -89,13 +89,13 @@ or a number scrubber whose `style` clips splits the same way on iOS and
 Android: the clip, the padding, and the layout of its content move to an inner
 view.
 
-The outline takes the glow color unless the theme sets `focusOutline`. Set
-that key when the outline needs more contrast than the soft glow, for example
-in a dark theme, where a focus indicator needs 3:1 over the dark surfaces
-(WCAG 2.1 — 1.4.11, AA). A control's own `color` option wins over the key, and
-its `alpha` option does not change the color of the key. The web glow does not
-use the key. The `alpha` option, and the alpha of `focusRingColorFor`, apply
-only to a `#rgb` or `#rrggbb` color. Any other color keeps its own opacity.
+The outline takes the glow color unless the theme sets `focusOutline`. The
+glow color measures below 3:1 against the standard surfaces of every preset, so
+set that key when an app needs a focus indicator of 3:1 (WCAG 2.1 — 1.4.11,
+AA). A control's own `color` option wins over the key, and its `alpha` option
+does not change the color of the key. The web glow does not use the key. The
+`alpha` option, and the alpha of `focusRingColorFor`, apply only to a `#rgb` or
+`#rrggbb` color. Any other color keeps its own opacity.
 
 ```tsx
 import { focusRingColorFor } from "@firna/ui/focusRing";

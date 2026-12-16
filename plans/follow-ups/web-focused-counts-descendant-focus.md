@@ -3,11 +3,11 @@
 - **Severity:** Low. **Likelihood:** Rare. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-12-16, from the branch `calummoore/native-focus-glow`, the check of review finding 3, a problem outside the scope.
-- **Location:** `src/focusRing.ts:249-263` (`onFocus` of `useFocusRing`), `src/focusRing.ts:238-248` (`clearFocus`), `src/focusRingWebTarget.ts:9-11` (`FocusEventLike`) and `webFocusTarget`, `src/focusRing.ts:97-106` (the `indicator` option doc, which advises callers to gate a decoration on `focused`), `src/primitives/dom/Pressable.tsx:131-149` (the focus filter of the web `Pressable`).
+- **Location:** `src/focusRing.ts:250-264` (`onFocus` of `useFocusRing`), `src/focusRing.ts:239-249` (`clearFocus`), `src/focusRingWebTarget.ts:9-11` (`FocusEventLike`) and `webFocusTarget`, `src/focusRing.ts:98-107` (the `indicator` option doc, which advises callers to gate a decoration on `focused`), `src/primitives/dom/Pressable.tsx:131-149` (the focus filter of the web `Pressable`).
 - **Reason:** The web hook behaves the same on `origin/main`, and the branch that found it changes only the native focus mark.
 
 - **Terms:**
-  - **`useFocusRing`:** the hook at `src/focusRing.ts:166` that tracks the focus of a control and gives it its focus mark. It returns `focused`, true while the control has focus, and `focusVisible`, true while that focus is a visible keyboard focus.
+  - **`useFocusRing`:** the hook at `src/focusRing.ts:167` that tracks the focus of a control and gives it its focus mark. It returns `focused`, true while the control has focus, and `focusVisible`, true while that focus is a visible keyboard focus.
   - **`self` host:** a control whose own element is the focus target, the default `target` of the hook. A `descendant` host, such as an input frame, paints for a focused child on purpose.
 - **Background:**
   - On web, React's `onFocus` and `onBlur` bubble: they use the DOM `focusin` and `focusout` events. A `self` host that spreads the hook's `onFocus` on a plain view therefore gets a call also when a control inside it takes focus.
@@ -18,7 +18,7 @@
 - **Impact if no action:** A custom `self` host with a border that follows `focused` shows an active border for focus that it does not own. No library host shows it today.
 - **Root question:** Does `focused` of a `self` host count the focus of a control inside it, and is the answer the same for every host on web and native?
 - **Options:**
-  - **A.** On web, ignore a focus or blur event of a `self` host whose `target` is not its `currentTarget`, as the web `Pressable` does. Keep the current behaviour for `descendant` and `parent` targets. Add `target` to `FocusEventLike`, and add a web unit case with a view host that holds a button. `src/focusRing.ts` has 297 lines, and the TypeScript rules cap a file at 300, so A can need a split of the file. Effort: Small.
+  - **A.** On web, ignore a focus or blur event of a `self` host whose `target` is not its `currentTarget`, as the web `Pressable` does. Keep the current behaviour for `descendant` and `parent` targets. Add `target` to `FocusEventLike`, and add a web unit case with a view host that holds a button. `src/focusRing.ts` has 298 lines, and the TypeScript rules cap a file at 300, so A can need a split of the file. Effort: Small.
   - **B.** Keep `focused` as it is on web, and say in the hook doc that a `self` host that is not a `Pressable` counts the focus of an inner control. Effort: Small.
 - **Left out:** A third distinct approach is not real: the hook either counts the focus of an inner control or does not.
 - **Wider fix:** None. The hook is the one place that sets `focused` for every control.

@@ -60,10 +60,11 @@ export type InputFrameProps = Omit<TextInputProps, "style"> & {
    * outset glow. An outset glow is clipped by an `overflow: hidden` ancestor, so
    * a chrome-less `plain` / `seamless` field embedded in a table cell, data-grid
    * cell, or truncating card — which has no border to recolor and hides the
-   * native outline — should opt in to keep a visible focus indicator (WCAG 2.1
-   * 2.4.7). On a zero-padding `seamless` field the inset ring paints over the
-   * text edges, so prefer reserving a little padding on the clipping ancestor
-   * where you can. On native it draws the focus outline inside the box too.
+   * browser's focus outline — should opt in to keep a visible focus indicator
+   * (WCAG 2.1 2.4.7). On a zero-padding `seamless` field the inset ring paints
+   * over the text edges, so prefer reserving a little padding on the clipping
+   * ancestor where you can. On native it draws the focus outline inside the
+   * box too.
    */
   focusRingInset?: boolean;
   /**

@@ -113,6 +113,11 @@ focus mark of the `ring` indicator itself, as a solid outline.
 
 - A control with the `ring` indicator shows the outline while it has focus.
   The outline goes away on blur.
+- Decision: the outline appears only while the control has focus. An outline
+  that stays from the first render, transparent at rest, was rejected for now.
+  On the supported React Native versions it keeps a container view in each
+  host that clips, and a reused one can crash. The library revisits this
+  decision when a React Native release fixes that crash.
 - The outline has the width of the glow, `4px` by default. It takes no layout
   space, so focus moves nothing.
 - The outline sits outside the box of the control. A control that draws the
@@ -121,9 +126,13 @@ focus mark of the `ring` indicator itself, as a solid outline.
 - The outline color is the theme's `focusOutline` color. The key is optional:
   when it is unset, the outline takes the glow color. A control's own glow
   color wins over both.
-- A theme sets `focusOutline` when the outline needs more contrast than the
-  soft glow. An example is a dark theme, where a focus indicator needs 3:1 over
-  the dark surfaces (WCAG 2.1 — 1.4.11).
+- The default outline is an exception to the rule that every documented
+  contrast obligation applies to all four presets. The glow color measures
+  below 3:1 against the standard surfaces of each preset, so an app that needs
+  a focus indicator of 3:1 (WCAG 2.1 — 1.4.11) sets `focusOutline`.
+- Decision: the default outline keeps the soft color of the web glow, and an
+  app that needs 3:1 sets the key. An opaque `primary` default, which clears
+  3:1, was rejected because it draws a heavier line than the web glow.
 - The `outline` and `none` indicators draw no focus outline. The control keeps
   the platform's focus behavior.
 - Decision: the native mark is an outline, not a shadow. React Native draws an

@@ -59,11 +59,12 @@ export type FocusRingVariables = ViewStyle & CSSProperties;
 
 export type FocusRingOptions = {
   /**
-   * Glow color. Defaults to the active theme's `primary`. Pass a higher-contrast
-   * value when the control sits on a tinted/primary surface so the glow keeps a
-   * 3:1 contrast against its backdrop (WCAG 2.1 — 1.4.11 Non-text Contrast, AA).
-   * On native it also colors the focus outline, in place of the theme's
-   * `focusOutline`.
+   * Glow color. `useFocusRing` defaults to the active theme's `primary`, and
+   * `focusRingStyleFor` to `#4f7864`. The default glow is soft: it measures
+   * below 3:1 against the standard surfaces. Pass a stronger color where a
+   * control needs a 3:1 mark (WCAG 2.1 — 1.4.11 Non-text Contrast, AA), for
+   * example on a tinted or primary surface. On native it also colors the focus
+   * outline, in place of the theme's `focusOutline`.
    */
   color?: string;
   /**
