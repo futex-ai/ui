@@ -1,0 +1,49 @@
+# The default native outline misses 3:1 contrast
+
+- **Severity:** Medium. **Effort:** Small. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-16, from the branch `calummoore/native-focus-glow`, review finding 4.
+- **Location:** `src/focusRing.ts:176-182` (the outline color of `useFocusRing`), `src/focusRingStyle.ts` (`focusRingStyleFor`), `src/theme.tsx:124-135` (`focusOutline`), `src/theme.tsx:182`, `:254`, `:299`, and `:333` (the four presets), `src/theme.tsx:204-225` (`createSharedUiTheme`), `src/switch/Switch.tsx:82-85`, `docs/protocol/shared-ui-theming.md:105` and `:109-136` (the section "Native Focus Outline"), `docs/focus-indicators.md:62-115` (the section "Native focus outline"), `docs/accessibility-manual-checklist.md:57-61`, `tests/unit/nativeFocusRing.test.ts`, `tests/unit/darkTheme.test.ts:91-130`.
+- **Reason:** The user must choose before the merge into `main`, and this item keeps the question when the merge comes first.
+
+- **Terms:**
+  - **Native focus outline:** the 4px solid React Native outline that `useFocusRing` draws on iOS and Android while a control with the `ring` focus indicator has focus. CSS paints the web glow, so the web does not use it.
+  - **Glow color:** the theme's `colors.primary` at alpha 0.35, the color of the web focus glow. The alpha applies only to a `#rgb` or `#rrggbb` color.
+  - **`focusOutline`:** the optional top-level theme key that gives the outline color. When it is unset, the outline takes the glow color. A control's own `color` option wins over it.
+  - **Preset:** one of the four themes that Firna ships: `defaultSharedUiTheme`, `junoSharedUiTheme`, `darkSharedUiTheme`, and `junoDarkSharedUiTheme`.
+- **Background:**
+  - The task of 2026-12-15 that asked for the native outline came from the Bookfolio app, `futex-ai/accounting`, from `calummoore`. It asked for an optional theme key for the outline color, "defaulting to the glow colour".
+  - No preset sets `focusOutline`, so the outline takes the glow color in every preset. `focusRingStyleFor` reads no theme, so its native outline also takes the glow color of its options.
+  - `SharedUiThemeProvider` builds each app theme on top of `defaultSharedUiTheme`, through `createSharedUiTheme` at `src/theme.tsx:204-225`. A value that `defaultSharedUiTheme` sets is therefore the default of every app that does not set its own.
+  - The theming protocol says "Every documented contrast obligation applies to all four presets" (`docs/protocol/shared-ui-theming.md:105`). Its "Native Focus Outline" section says that a focus indicator needs 3:1 (WCAG 2.1, 1.4.11). The manual checklist asks focus rings of 3:1 or more in the default and Juno themes (`docs/accessibility-manual-checklist.md:57-61`).
+  - Bookfolio plans to set its own `focusOutline` after the release, so the default does not reach its screens.
+- **Problem:**
+  - Blended over `surface`, the default outline measures 1.87:1 in dark Accounting, 1.84:1 in dark Juno, 1.60:1 in light Accounting, and 1.63:1 in light Juno. Over `bg`, `bg2`, `soft`, and `primarySoft`, the range is 1.54:1 to 1.89:1.
+  - To measure: blend the `primary` channels at alpha 0.35 over the surface channels, with no rounding to 8-bit values. Then take the WCAG 2.1 contrast ratio of the blend against the surface. Every number in this item uses this method.
+  - The comment at `src/switch/Switch.tsx:82-85` says that the switch focus ring stays at 3:1 or more. The 35% color measures 1.60:1 on the light Accounting surface, so the comment is false on web and on native.
+- **Screenshot:** None, because the branch that found the problem had no iOS or Android device or emulator.
+- **Impact if no action:** The four presets stay below the documented 3:1. An app must set `focusOutline` for users who need a clear focus mark.
+- **Root question:** What contrast must the native focus outline have when an app sets no outline color?
+- **Options:**
+  - **A.** Keep the glow color as the default. Record the exception in the theming protocol, the guide, and the checklist, and correct the comment in `src/switch/Switch.tsx`. The guide already shows how to set a stronger `focusOutline`. Effort: Small.
+  - **B.** Give each preset a `focusOutline` that clears 3:1 on its standard surfaces. Keep the glow color for a theme that leaves the key unset. Add contrast cases for the four values. Cost: `createSharedUiTheme` carries a base theme's `focusOutline` into a theme that extends it, so an app that changes `primary` keeps the old preset outline. The value does not reach `focusRingStyleFor`. Effort: Medium.
+  - **C.** Change the native default: when the theme sets no `focusOutline` and the caller gives no `alpha`, draw the outline in the ring color at full opacity. Make the same change in `focusRingStyleFor`. `focusOutline`, `color`, and `alpha` stay as overrides, and the web glow does not change.
+    - Opaque `primary` measures 4.19:1 or more on `surface`, `bg`, `bg2`, `soft`, and `primarySoft` in all four presets. The lowest is light Accounting on `primarySoft`. It also follows an app's own `primary`.
+    - Cost: it drops the requested glow default, and the native mark becomes a solid accent line that is heavier than the web glow.
+    - Update the expected colors in `tests/unit/nativeFocusRing.test.ts`, the protocol, the guide, and the comments. Add a contrast case that holds `primary` to 3:1 on the standard surfaces of all four presets: `tests/unit/darkTheme.test.ts` checks only `primary` on `surface`, and only for the dark presets.
+    - `src/focusRing.ts` has 293 lines, and the TypeScript rules cap a file at 300, so the change must stay small or split the file.
+    - Effort: Small.
+- **Left out:**
+  - A value for the dark presets only: the light presets measure 1.60:1 and 1.63:1.
+  - A neutral outline color such as `ink`: the theming protocol says that focus rings use the active theme `primary` color.
+  - A stronger web glow: the web glow is a separate decision, in `plans/follow-ups/web-focus-glow-below-three-to-one.md`.
+  - The lowest opacity that passes in each theme: light Accounting needs 0.81 on `primarySoft`, so little softness remains, and `focusRingStyleFor` has no theme to compute it from.
+- **Wider fix:** C. B must know the colors of each preset, so it is a direct fix. C makes the default as strong as the theme's accent color.
+- **Previous examples:** Commit `3c3f478` added the dark presets and pinned their documented contrast pairs in `tests/unit/darkTheme.test.ts`.
+- **Related:**
+  - `plans/follow-ups/web-focus-glow-below-three-to-one.md`: the same cause on the web glow, which uses the same 35% color. The options of this item keep the web glow, so that item stays open.
+  - `plans/follow-ups/native-outline-can-move-focused-fields.md`: its option B sets the outline color at rest and on focus, and this item chooses the focus color. Both change `focusRingOutlineFor`, `tests/unit/nativeFocusRing.test.ts`, and the protocol section "Native Focus Outline".
+  - `plans/follow-ups/focus-alpha-skips-non-hex-colors.md`: the **Terms** and option C of this item depend on the colors to which `focusRingColorFor` applies the alpha. Its options B and C change that on native too.
+  - `plans/follow-ups/native-outline-lights-the-ancestor-row.md`: its option B edits the native branch of the same hook. Make both changes in one pass when both go ahead.
+- **Recommendation:** C. It clears 3:1 with margin in all four presets, follows an app's own `primary`, and also reaches `focusRingStyleFor`. A is the option for a user who keeps the requested glow default.
+- **Action:** ask the user, because the protocol section that the branch adds asks 3:1 of a focus indicator and the default outline that the branch adds misses it, and the recommended option C changes the default color that the task asked for.

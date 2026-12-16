@@ -151,8 +151,9 @@ custom layer.
   [`useComboboxMultiSelectState.ts`](useComboboxMultiSelectState.ts).
   [`ComboboxMultiSelectBox.tsx`](ComboboxMultiSelectBox.tsx) and
   [`ComboboxMultiSelectBox.web.tsx`](ComboboxMultiSelectBox.web.tsx) draw its
-  box: on native a plain view with a hidden tap target behind the chips and the
-  field, which takes the escape gesture of the open results; on web one press
-  target. They also give the search field its native ways to reopen the
+  box: on native an outer view that paints the border and the focus mark and
+  takes the escape gesture of the open results, and an inner view that clips
+  the chips and the field, with a hidden tap target behind them; on web one
+  press target. They also give the search field its native ways to reopen the
   results.
 - [`dropdownLayers.ts`](dropdownLayers.ts): the shared web stacking layers.

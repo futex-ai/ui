@@ -77,12 +77,22 @@ native, for a caller that applies the style itself while its control has
 focus. `focusRingStyleFor` reads no theme, so it takes the glow color of its
 own options.
 
-The outline takes the glow color unless the theme sets `colors.focusOutline`.
-Set that key when the outline needs more contrast than the soft glow, for
-example in a dark theme, where a focus indicator needs 3:1 over the dark
-surfaces (WCAG 2.1 — 1.4.11, AA). A control's own `color` option wins over the
-key, and its `alpha` option does not change the color of the key. The web glow
-does not use the key.
+On iOS, a box that shows the outline must not clip its content. React Native
+0.85 rebuilds a view that clips its content when the view gets an outline or a
+box shadow: it moves the children into a new container view. A text field that
+the move takes out of the window loses its focus, and the keyboard closes. So
+in a custom control that wraps a text field, paint the border, the background,
+and the outline on an outer view with no `overflow: hidden`. Clip the content
+with an inner view, which can take the inner corner radius. The rich text
+editor and the single-line chip multi-select are built this way.
+
+The outline takes the glow color unless the theme sets `focusOutline`. Set
+that key when the outline needs more contrast than the soft glow, for example
+in a dark theme, where a focus indicator needs 3:1 over the dark surfaces
+(WCAG 2.1 — 1.4.11, AA). A control's own `color` option wins over the key, and
+its `alpha` option does not change the color of the key. The web glow does not
+use the key. The `alpha` option, and the alpha of `focusRingColorFor`, apply
+only to a `#rgb` or `#rrggbb` color. Any other color keeps its own opacity.
 
 ```tsx
 import { focusRingColorFor } from "@firna/ui/focusRing";
@@ -91,9 +101,7 @@ import { createSharedUiTheme, darkSharedUiTheme } from "@firna/ui/theme";
 // A stronger outline than the 35% glow: the dark preset's primary at 80%.
 const darkTheme = createSharedUiTheme(
   {
-    colors: {
-      focusOutline: focusRingColorFor(darkSharedUiTheme.colors.primary, 0.8),
-    },
+    focusOutline: focusRingColorFor(darkSharedUiTheme.colors.primary, 0.8),
   },
   darkSharedUiTheme,
 );

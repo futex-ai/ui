@@ -17,7 +17,7 @@ import {
   type FocusRingHostProps,
   type FocusRingTarget,
 } from "./focusRingHost";
-import { focusRingOutlineFor, focusRingStyleFor } from "./focusRingStyle";
+import { focusMarkStyleFor, focusRingOutlineFor } from "./focusRingStyle";
 import { useFocusRingStylesheet } from "./focusRingStylesheet";
 import {
   webFocusTarget,
@@ -82,8 +82,9 @@ export type FocusRingOptions = {
   offset?: number;
   /**
    * Glow opacity, 0–1. Lower is softer; raise it for more presence. Default
-   * 0.35. On native it sets the opacity of the outline color too, unless the
-   * theme's `focusOutline` gives that color.
+   * 0.35. It applies only to a `#rgb` or `#rrggbb` color; any other color
+   * keeps its own opacity. On native it sets the opacity of the outline color
+   * too, unless the theme's `focusOutline` gives that color.
    */
   alpha?: number;
   /**
@@ -172,12 +173,13 @@ export function useFocusRing(options: FocusRingOptions = {}) {
   const { width, offset, alpha, target = "self" } = options;
   const indicator = options.indicator ?? theme.focusIndicator;
   const ringEnabled = indicator === "ring";
+  const glowColor = focusRingColorFor(color, alpha);
   // The native outline takes a control's own `color`, as the web glow does,
   // else the theme's `focusOutline`, else the glow color.
   const outlineColor =
-    options.color === undefined && theme.colors.focusOutline !== undefined
-      ? theme.colors.focusOutline
-      : focusRingColorFor(color, alpha);
+    options.color === undefined && theme.focusOutline !== undefined
+      ? theme.focusOutline
+      : glowColor;
   const outline = useMemo(
     () => focusRingOutlineFor(outlineColor, width, offset),
     [outlineColor, width, offset],
@@ -191,9 +193,8 @@ export function useFocusRing(options: FocusRingOptions = {}) {
   }, [ringEnabled, focusState.focused, outline, color, width, alpha]);
   const focusRingStyle = useMemo<ViewStyle>(() => {
     if (!ringEnabled) return EMPTY_RING_STYLE;
-    if (Platform.OS !== "web") return outline;
-    return focusRingStyleFor({ color, width, offset, alpha });
-  }, [ringEnabled, outline, color, width, offset, alpha]);
+    return focusMarkStyleFor({ glowColor, outlineColor, width, offset });
+  }, [ringEnabled, glowColor, outlineColor, width, offset]);
   const focusRingProps = useMemo<FocusRingHostProps>(
     () =>
       Platform.OS === "web"

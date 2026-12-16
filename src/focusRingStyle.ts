@@ -11,7 +11,6 @@
 import { Platform, type ViewStyle } from "./primitives/reactNative";
 
 import {
-  DEFAULT_FOCUS_RING_ALPHA,
   DEFAULT_FOCUS_RING_COLOR,
   DEFAULT_FOCUS_RING_WIDTH,
   focusRingColorFor,
@@ -37,6 +36,41 @@ export function focusRingOutlineFor(
   };
 }
 
+/** The resolved colors and the geometry of one focus mark. */
+type FocusMarkInput = {
+  /** The web glow color, its alpha already applied. */
+  glowColor: string;
+  /** The native outline color. */
+  outlineColor: string;
+  width?: number;
+  offset?: number;
+};
+
+/**
+ * The focus mark of the current platform as an inline style: the native
+ * outline in `outlineColor`, or the web glow in `glowColor`. Both
+ * `focusRingStyleFor` and the `focusRingStyle` of `useFocusRing` build their
+ * style here, so the platform choice lives in one place.
+ */
+export function focusMarkStyleFor({
+  glowColor,
+  outlineColor,
+  width = DEFAULT_FOCUS_RING_WIDTH,
+  offset = 2,
+}: FocusMarkInput): ViewStyle {
+  if (Platform.OS !== "web") {
+    return focusRingOutlineFor(outlineColor, width, offset);
+  }
+
+  const inset = offset < 0 ? "inset " : "";
+
+  return {
+    // Suppress the browser's default focus outline so the glow stands alone.
+    outlineStyle: "none",
+    boxShadow: `${inset}0 0 0 ${width}px ${glowColor}`,
+  } as unknown as ViewStyle;
+}
+
 /**
  * Builds the focus mark as an inline style, for a caller that applies it while
  * its control has focus.
@@ -60,21 +94,12 @@ export function focusRingOutlineFor(
  * web path and therefore also works before hydration.
  */
 export function focusRingStyleFor(options: FocusRingOptions): ViewStyle {
-  const {
-    color = DEFAULT_FOCUS_RING_COLOR,
-    width = DEFAULT_FOCUS_RING_WIDTH,
-    offset = 2,
-    alpha = DEFAULT_FOCUS_RING_ALPHA,
-  } = options;
-  const glow = focusRingColorFor(color, alpha);
-
-  if (Platform.OS !== "web") return focusRingOutlineFor(glow, width, offset);
-
-  const inset = offset < 0 ? "inset " : "";
-
-  return {
-    // Suppress the browser's default focus outline so the glow stands alone.
-    outlineStyle: "none",
-    boxShadow: `${inset}0 0 0 ${width}px ${glow}`,
-  } as unknown as ViewStyle;
+  const { color = DEFAULT_FOCUS_RING_COLOR, width, offset, alpha } = options;
+  const glowColor = focusRingColorFor(color, alpha);
+  return focusMarkStyleFor({
+    glowColor,
+    outlineColor: glowColor,
+    width,
+    offset,
+  });
 }

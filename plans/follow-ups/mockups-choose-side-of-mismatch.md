@@ -20,7 +20,7 @@
     - The Video desktop screen has a top bar with a title, tools, Share, and Export at `:659-668`. The library has no such bar.
     - The Video phone caption at `:976-978` promises an in-lane track label and touch-size transport targets. The timeline always draws its track gutter, `src/timeline/Timeline.tsx:442-463`. The compact story uses the small transport with 26px buttons, `src/video-editor/videoEditorSizing.ts:47`.
     - The Video mockup gives the selected clip an inset ring at `:497-501`, and its caption at `:892-893` promises it. The code draws a 2px border and no ring, `src/timeline/TimelineClip.tsx:166` and `src/timeline/timelineStyles.ts:233`. `src/timeline/README.md:162-164` still describes the ring.
-    - The Collab phone anchor has an amber underline and an active ring at `:71-81`, as `docs/protocol/rich-text-collaboration.md:92-93` asks. Native draws a tint only, `src/rich-text/nativeRichTextStyles.ts:106-112`. Here the mockup and the protocol agree, and native departs from both.
+    - The Collab phone anchor has an amber underline and an active ring at `:71-81`, as `docs/protocol/rich-text-collaboration.md:92-93` asks. Native draws a tint only, `src/rich-text/nativeRichTextStyles.ts:113-119`. Here the mockup and the protocol agree, and native departs from both.
     - The Editor phone screen draws a checked item as plain text at `:254`. Native draws it muted and struck through, `src/rich-text/NativeRichTextBlock.tsx:201-204`. Web draws it plain, `src/rich-text/domRender.web.ts:150-178`.
     - The Video music bed is amber with a track lock. The sample data makes it green with a clip lock, `src/stories/timelineSampleData.ts:124-130`.
 - **Problem:** No rule says which side shows the intended design when a mockup and the product differ. So each of the about 60 differences is a question of its own.
@@ -37,7 +37,7 @@
   - `plans/follow-ups/mockups-meet-mockups-skill.md`: the parent item. Its work waits for this answer.
   - `plans/follow-ups/mockups-choose-how-to-meet-rules.md`: the other decision item of the same work. Its options C, D, and E align the mockups by this answer.
   - `plans/follow-ups/clip-selection-ring-never-drawn.md` and `plans/follow-ups/checklist-checked-text-parity.md`: product gaps that the mockups show. Under option A, each stays its own follow-up item.
-  - `plans/follow-ups/native-collab-marks-depart-from-protocol.md`: the same code, and a product gap that the mockups show. This item compares the Collab phone anchor with the native style at `src/rich-text/nativeRichTextStyles.ts:106-112`. Option B of that item changes that style. Under option A here, it stays its own follow-up item.
+  - `plans/follow-ups/native-collab-marks-depart-from-protocol.md`: the same code, and a product gap that the mockups show. This item compares the Collab phone anchor with the native style at `src/rich-text/nativeRichTextStyles.ts:113-119`. Option B of that item changes that style. Under option A here, it stays its own follow-up item.
   - `plans/follow-ups/transport-scrubber-shrinks-to-knob.md`: the same screen. This item compares the Video transport of the mockup with the product. The fix of that item changes the transport row, so it changes what this item compares.
 - **Recommendation:** A. The product is tested and the protocol docs are reviewed, but nobody checked the mockups against the code.
 - **Action:** ask the user, because each option decides which side of a mockup and product mismatch is right, and only the user decides that.

@@ -38,6 +38,7 @@
   At `acf2d43`, CI attempt 1 passed 485 tests and failed this test.
   The one failed-job rerun passed.
   The local run also passed this test in 1.8 seconds without a source change.
+  On 2026-12-16, the local complete gate of the branch `calummoore/native-focus-glow` failed this test once, with the same `30,11` text, and passed the other 527 browser tests. That branch does not change the test, the story, or `src/primitives/`. A rerun of the one test with `--repeat-each=5` passed 5 of 5.
 - **Related:** `plans/follow-ups/press-events-miss-responder-fields.md`: the same code. Option A of that item moves the event builder of `src/primitives/dom/responder/createResponderEvent.ts`, with its `locationX` computation at lines 106-109, to a module that the press machine shares. A correction under option C here then reaches the press callbacks too.
 - **Recommendation:** A. Captured inputs distinguish pointer rounding from layout movement before a correction changes either side.
 - **Action:** fix after merge, apply A, because this unchanged flaky test needs its own branch.

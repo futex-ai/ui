@@ -18,7 +18,16 @@ export type ComboboxMultiSelectBoxProps = FocusRingHostProps & {
   onEscape?: () => void;
   /** A press on the box: focus the search field and open the results. */
   onPress: () => void;
+  /** The painted box: its border, its fill, its size, and its focus mark. */
   style: StyleProp<ViewStyle>;
+  /**
+   * The row of chips and the search field, with the single-line clip. Native
+   * puts it on an inner view, so that the painted box does not clip: on iOS,
+   * an outline or a shadow on a view that clips makes React Native move the
+   * view's children, and the focused field then loses its keyboard. The web
+   * merges it under `style`, into the one box.
+   */
+  contentStyle: StyleProp<ViewStyle>;
 };
 
 /** What the search field reports to the control. */

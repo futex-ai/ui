@@ -92,32 +92,31 @@ test("dark presets hold every documented WCAG pair", () => {
   // (text, fill, floor) triples mirroring the token JSDoc contracts plus the
   // component pairings the light themes already guarantee. 1.4.3 AA = 4.5,
   // 1.4.11 non-text = 3.
-  // Every preset sets each token here; the optional `focusOutline` is none.
-  type Token = Exclude<keyof SharedUiColors, "focusOutline">;
-  const pairs: [string, Token, Token, number][] = [
-    ["primary text", "ink", "surface", 7],
-    ["primary text on page", "ink", "bg", 7],
-    ["secondary text", "ink2", "surface", 4.5],
-    ["muted text", "muted", "surface", 4.5],
-    ["muted on page", "muted", "bg", 4.5],
-    ["muted on soft fill", "muted", "soft", 4.5],
-    ["placeholder", "placeholder", "surface", 4.5],
-    ["soft primary badge", "primaryDeep", "primarySoft", 4.5],
-    ["soft warning badge", "amberDeep", "amberSoft", 4.5],
-    ["soft danger badge", "roseDeep", "roseSoft", 4.5],
-    ["solid primary", "onSolid", "primaryDeep", 4.5],
-    ["solid warning", "onSolid", "amberDeep", 4.5],
-    ["solid danger", "onSolid", "roseDeep", 4.5],
-    ["solid neutral", "onSolid", "ink2", 4.5],
-    ["solid button", "onSolid", "primary", 4.5],
-    // Typography's `danger` token and the workflow edge palette's `neutral`
-    // pair — both JSDoc'd as AA "in all four shipped themes".
-    ["danger text", "rose", "surface", 4.5],
-    ["neutral workflow edge", "ink2", "bg2", 4.5],
-    ["accent vs surface", "primary", "surface", 3],
-    ["switch on-knob vs track", "onSolid", "primary", 3],
-    ["switch off-knob vs track", "ink", "border2", 3],
-  ];
+  const pairs: [string, keyof SharedUiColors, keyof SharedUiColors, number][] =
+    [
+      ["primary text", "ink", "surface", 7],
+      ["primary text on page", "ink", "bg", 7],
+      ["secondary text", "ink2", "surface", 4.5],
+      ["muted text", "muted", "surface", 4.5],
+      ["muted on page", "muted", "bg", 4.5],
+      ["muted on soft fill", "muted", "soft", 4.5],
+      ["placeholder", "placeholder", "surface", 4.5],
+      ["soft primary badge", "primaryDeep", "primarySoft", 4.5],
+      ["soft warning badge", "amberDeep", "amberSoft", 4.5],
+      ["soft danger badge", "roseDeep", "roseSoft", 4.5],
+      ["solid primary", "onSolid", "primaryDeep", 4.5],
+      ["solid warning", "onSolid", "amberDeep", 4.5],
+      ["solid danger", "onSolid", "roseDeep", 4.5],
+      ["solid neutral", "onSolid", "ink2", 4.5],
+      ["solid button", "onSolid", "primary", 4.5],
+      // Typography's `danger` token and the workflow edge palette's `neutral`
+      // pair — both JSDoc'd as AA "in all four shipped themes".
+      ["danger text", "rose", "surface", 4.5],
+      ["neutral workflow edge", "ink2", "bg2", 4.5],
+      ["accent vs surface", "primary", "surface", 3],
+      ["switch on-knob vs track", "onSolid", "primary", 3],
+      ["switch off-knob vs track", "ink", "border2", 3],
+    ];
   for (const [themeName, theme] of Object.entries(DARK_THEMES)) {
     for (const [label, text, fill, floor] of pairs) {
       const ratio = contrastRatio(theme.colors[text], theme.colors[fill]);

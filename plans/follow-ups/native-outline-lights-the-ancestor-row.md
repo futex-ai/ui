@@ -1,0 +1,49 @@
+# A focused cell also outlines its pressable row
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-16, from the branch `calummoore/native-focus-glow`, review finding 3.
+- **Location:** `src/focusRing.ts:245-259` (`onFocus` of `useFocusRing`), `src/focusRing.ts:234-244` (`clearFocus`, which the hook returns as `onBlur`), `src/focusRingWebTarget.ts:9-11` (`FocusEventLike`), `src/table/Table.tsx:286-330` (`PressableTableRow`), `src/rich-text/RichTextEditor.tsx:218` and `:291`, `tests/unit/nativeFocusRing.test.ts`, `tests/unit/native/nativeRender.ts:87-97` (`fire`).
+- **Reason:** Normal use does not meet the bug: only a focusable control inside a pressable row or card triggers it, and no Firna story and no Bookfolio screen nests one.
+
+- **Terms:**
+  - **`useFocusRing`:** the hook at `src/focusRing.ts:166` that tracks the focus of a control and gives it its focus mark. On iOS and Android the mark is a 4px React Native outline in `focusRingVariables`, which the hook sets while its `focused` state is true.
+  - **Pressable row:** the row that `Table` renders as `PressableTableRow` when the table has an `onRowPress`. It calls `useFocusRing({ offset: -2, indicator: focusIndicator })`, spreads the hook's `onFocus` and `onBlur` on its `Pressable`, and so draws an inset outline while it has focus.
+- **Background:**
+  - A cell of a Firna `Table` can hold any node, also an input or a button, as `docs/protocol/shared-ui-data-views.md:101-103` says. A table with `onRowPress` wraps each row in a focusable `Pressable`.
+  - React Native registers `topFocus` and `topBlur` as bubbling events of every view: on Android at `node_modules/react-native/Libraries/NativeComponent/BaseViewConfig.android.js:121-132`, on iOS at `node_modules/react-native/Libraries/NativeComponent/BaseViewConfig.ios.js:38-49`. So a focus or blur event also reaches the handlers of the views around the focused view.
+  - Android sends focus events from every focusable view. On iOS, React Native 0.85 sends them only from text inputs, as `docs/focus-indicators.md` says.
+  - In a bubbled event, `event.target` is the focused view and `event.currentTarget` is the view whose handler runs. The control's own event has the same object in both. The renderer sets them in `node_modules/react-native/Libraries/Renderer/implementations/ReactFabric-dev.js:731-732`, `:1260-1266`, and `:15911-15927`.
+  - A native `Pressable` passes each focus and blur event to its `onFocus` and `onBlur`, also a bubbled one, and does not read the target (`node_modules/react-native/Libraries/Pressability/Pressability.js:433-444`). The native `onFocus` of the hook does not read the event either. It sets `focused` for each call.
+  - On web, both `Pressable` builds call `onFocus` and `onBlur` only for the host's own event: `src/primitives/dom/Pressable.tsx:131-149` and `node_modules/react-native-web/dist/exports/Pressable/index.js:86-101`. So the web row ignores the focus of a control in a cell.
+- **Problem:** On native, the pressable row takes the bubbled focus event of an input in one of its cells, and its hook sets `focused`. A render probe gave the row's `onFocus` an event with the input as `target` and the row as `currentTarget`, as `Pressability` passes it on a device. It found a 4px outline on the input frame and a second 4px inset outline on the row, which had no focus.
+- **Screenshot:** None, because the branch that found the problem had no iOS or Android device or emulator.
+- **Impact if no action:** The screen shows two focus marks, so a keyboard user cannot tell which control acts on Enter: the field or the row.
+- **Root question:** How can a native control report focus and draw its outline only while it owns focus, not while a control inside it has focus?
+- **Options:**
+  - **A.** Filter the bubbled focus and blur events in `PressableTableRow` only: ignore an event whose `target` is not its `currentTarget`. Add a native render case with an input in a cell. Other controls that hold a focusable child still need the same filter. Effort: Small.
+  - **B.** Filter in the native branch of the hook: ignore a focus or blur event whose `target` is not its `currentTarget`. Native `Pressable` hosts then follow the rule of the web `Pressable`. Add the table case of A.
+    - Keep a call with no event, because the native rich text editor reports focus with such calls at `src/rich-text/RichTextEditor.tsx:218` and `:291`.
+    - `FocusEventLike` at `src/focusRingWebTarget.ts:9-11` has no `target`, so add it.
+    - `clearFocus` takes no event, and it is also the DOM blur listener at `src/focusRing.ts:234-249`. So native needs a blur handler of its own that reads the event.
+    - No library caller puts the hook's handlers on a wrapper view. `InputFrame`, `DateTrigger`, `ComboboxMultiSelect`, `TimelineClip`, `Heatmap`, `ChartHitLayer`, `ChartFrame`, and `List` put them on the focused view.
+    - `src/focusRing.ts` has 293 lines, and the TypeScript rules cap a file at 300. So B can need a split of the file.
+    - Effort: Small.
+  - **C.** Keep `focused` true for a bubbled event. On native, set `focusVisible` only for the control's own event or a call with no event, and draw the outline from `focusVisible`. Cost: a border that a caller gates on `focused`, as the hook doc advises at `src/focusRing.ts:101-103`, still lights for the focus of a control inside it. A native `Pressable` then reports `focused` for the focus of a child, and a web `Pressable` does not. Effort: Small.
+  - **D.** Mark the focus owner on native with a ref, which the hook adds to `focusRingProps` for a `self` host and to `focusTargetProps` for a `descendant` or `parent` target. Count an event only when `event.target` is that view. This also works when a caller puts the handlers on a wrapper. Cost: each caller that sets its own `ref` must merge refs, such as `InputFrame`, `DateTrigger`, `RadioCard`, and `SortableRow`. A missed merge drops the outline and gives no error. Effort: Medium.
+- **Left out:**
+  - Stop propagation at each input: it fails for a plain React Native `TextInput` or another app control in a cell, and it hides the event from other views around it.
+  - A Table contract rule against a control in a pressable row, alone: an app that nests one still sees two outlines. `plans/follow-ups/table-allows-controls-in-pressable-rows.md` holds that rule.
+  - The same filter on web: the web glow comes from CSS `:focus-visible` on the marked host, and the web `Pressable` already ignores the focus of a child.
+- **Wider fix:** B. Every native caller of the hook gets the same focus owner check in one place.
+- **Previous examples:**
+  - The web `Pressable` of the DOM backend has ignored the focus and blur of a child since commit `cfd68e3`, with the same check as B.
+  - Commit `27db857` fixed a related web problem, where a clear button lit the field around it.
+- **Related:**
+  - `plans/follow-ups/native-render-tests-skip-device-delivery-rules.md`: `fire` calls only the one handler that a test gives it, so the new case must build the bubbled event by hand: the row's `onFocus` gets `{ currentTarget: row, nativeEvent: {}, target: input }`. That item records the missing bubbling rule.
+  - `plans/follow-ups/web-focused-counts-descendant-focus.md`: on web, a `self` host that is not a `Pressable` also counts the focus of a control inside it. B gives native `Pressable` hosts the rule of the web `Pressable`. That item decides the rule for the other hosts, so make one rule for both platforms.
+  - `plans/follow-ups/table-allows-controls-in-pressable-rows.md`: the contract that allows the nesting.
+  - `plans/follow-ups/native-outline-can-move-focused-fields.md`: its option B also edits the native branch of the hook. Make both changes in one pass when both go ahead.
+  - `plans/follow-ups/native-outline-default-contrast.md`: its option C also edits the native outline at `src/focusRing.ts:176-182` and the expectations of `tests/unit/nativeFocusRing.test.ts`. Make both changes in one pass when both go ahead.
+- **Recommendation:** B. The choice of the focus owner belongs in the shared hook, and it gives native the rule that the web `Pressable` already follows. D also covers a caller that puts the handlers on a wrapper, but no library caller does that.
+- **Action:** fix after merge, apply B, because it is a Rare product bug of Medium severity, and such a bug can wait until after the merge.

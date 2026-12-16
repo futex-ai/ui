@@ -3,17 +3,17 @@
 - **Severity:** High. **Likelihood:** Common. **Effort:** Medium. **Confidence:** High. **Harder later:** Yes.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-27, from the branch `calummoore/firna-rnw-seam-contract-mhsd`, the RNW caveat "`src/calendar/CalendarToolbar.tsx:80` and `src/data-grid/DataGridAddRow.tsx:35` can show no focus indicator" of its plan. A probe found the same defect on both web renderers and on more controls.
-- **Location:** `src/calendar/CalendarToolbar.tsx:73-108`, `src/calendar/CalendarEventBlock.tsx:59-77`, `src/calendar/CalendarEventChip.tsx:60-96`, `src/calendar/AgendaView.tsx:161-177`, `src/data-grid/DataGridAddRow.tsx:28-40`, `src/data-grid/DataGridColumnMenu.tsx:61-71`, `src/data-grid/DataGridColumnMenu.tsx:109-119`, `src/data-grid/DataGridRow.tsx:157-168`, `src/data-grid/DataGridCardStack.tsx:146-158`, `src/data-grid/DataGrid.tsx:148-154`, `src/focusRing.ts:47-49`, `src/focusRing.ts:165`, `docs/protocol/shared-ui-theming.md:26-49`, `tests/browser/focus-ring.spec.ts`, and `tests/browser/focusRingHelpers.ts`.
+- **Location:** `src/calendar/CalendarToolbar.tsx:73-108`, `src/calendar/CalendarEventBlock.tsx:59-77`, `src/calendar/CalendarEventChip.tsx:60-96`, `src/calendar/AgendaView.tsx:161-177`, `src/data-grid/DataGridAddRow.tsx:28-40`, `src/data-grid/DataGridColumnMenu.tsx:61-71`, `src/data-grid/DataGridColumnMenu.tsx:109-119`, `src/data-grid/DataGridRow.tsx:157-168`, `src/data-grid/DataGridCardStack.tsx:146-158`, `src/data-grid/DataGrid.tsx:148-154`, `src/focusRing.ts:47-49`, `src/focusRing.ts:166`, `docs/protocol/shared-ui-theming.md:27-50`, `tests/browser/focus-ring.spec.ts`, and `tests/browser/focusRingHelpers.ts`.
 - **Reason:** These controls came before the react-native-web route branch, and the defect is the same on both web renderers, so its fix does not belong to that branch.
 
 - **Terms:**
   - **Focus indicator:** what a control draws on keyboard focus. The theme's `focusIndicator` chooses `ring`, the shared glow and the default, `outline`, the browser outline, or `none`.
-  - **`useFocusRing`:** the hook at `src/focusRing.ts:165` that gives a control the markers and the style of the shared focus indicator, as the theme or a `focusIndicator` prop chooses.
+  - **`useFocusRing`:** the hook at `src/focusRing.ts:166` that gives a control the markers and the style of the shared focus indicator, as the theme or a `focusIndicator` prop chooses.
   - **`hideWebOutlineView`:** the style `{ outlineStyle: "none" }` at `src/focusRing.ts:47-49`, which removes the browser outline of a `View` or a `Pressable` on web. `@firna/ui/focusRing` exports it.
   - **RNW route:** an app that draws its own screens with `react-native-web` (RNW) applies the rule of `@firna/ui/rnw`, and Firna then draws with RNW too.
   - **DOM backend:** Firna's own web renderer under `src/primitives/dom`, which every web app uses when it does not take the RNW route.
 - **Background:**
-  - `docs/protocol/shared-ui-theming.md:26-32` says that one `FocusIndicator` value sets how a control shows keyboard focus, and that the theme sets the default. Lines 47-49 say that a control with `none` must show focus some other way, after WCAG 2.1 — 2.4.7 Focus Visible, level AA.
+  - `docs/protocol/shared-ui-theming.md:27-33` says that one `FocusIndicator` value sets how a control shows keyboard focus, and that the theme sets the default. Lines 47-49 say that a control with `none` must show focus some other way, after WCAG 2.1 — 2.4.7 Focus Visible, level AA.
   - These eleven controls add `hideWebOutlineView` to their style, in twelve places of eight files, and draw no other focus indicator. None calls `useFocusRing`.
     - `CalendarToolbar`: the "Previous", "Next", and "Today" buttons, at `src/calendar/CalendarToolbar.tsx:80`, `:92`, and `:104`.
     - `CalendarEventBlock`: a timed event in the week and day views, at `src/calendar/CalendarEventBlock.tsx:74`.
@@ -50,7 +50,7 @@
   - **B.** Apply A, and add a unit test for the class: it fails when a source file gives a `Pressable` the style `hideWebOutlineView` with no `useFocusRing` and no other focus style. A test for the class needs the approval of the user. Effort: Medium.
   - **C.** Apply A, and let the `focusIndicator` prop of `DataGrid` reach every control of the grid, with a `focusIndicator` prop for `CalendarView` too. An app can then set the indicator of one grid or one calendar. `src/data-grid/DataGrid.tsx` has 493 lines, over the hard limit of 300 lines in the `typescript` skill, so C also needs its split. Effort: Large.
 - **Left out:**
-  - Only remove `hideWebOutlineView`, so that the browser outline shows: the theme's `focusIndicator` then no longer decides the indicator, and `none` keeps an outline, which breaks `docs/protocol/shared-ui-theming.md:26-46`.
+  - Only remove `hideWebOutlineView`, so that the browser outline shows: the theme's `focusIndicator` then no longer decides the indicator, and `none` keeps an outline, which breaks `docs/protocol/shared-ui-theming.md:27-47`.
   - Draw the shared ring on every `Pressable` of the seam by default: on the RNW route the seam gives the `Pressable` of RNW, which Firna does not wrap, so it fails the goal there.
   - Remove `hideWebOutlineView` from `@firna/ui/focusRing`: it deletes a public export that the two surfaces above use correctly, and a control can still write `outlineStyle: "none"` itself, so it does not stop the class.
   - Change nothing: keyboard users keep losing focus, so it fails the goal.

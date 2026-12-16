@@ -16,6 +16,9 @@
  * - After a close, a press on the field, which keeps its focus, and typing
  *   open the results again.
  *
+ * - The box paints its border and its focus mark on an outer view and clips
+ *   the chips and the field with an inner view, as `contentStyle` says.
+ *
  * The web build (`ComboboxMultiSelectBox.web.tsx`) keeps one press target
  * around the chips and the field.
  */
@@ -33,24 +36,33 @@ export const comboboxChipTouch = { chip: "box-none", text: "none" } as const;
 
 export function ComboboxMultiSelectBox({
   children,
+  contentStyle,
   onEscape,
   onPress,
   style,
 }: ComboboxMultiSelectBoxProps) {
   return (
     <View {...escapeGestureProps(onEscape)} style={style}>
-      <Pressable
-        accessibilityElementsHidden
-        accessible={false}
-        focusable={false}
-        importantForAccessibility="no-hide-descendants"
-        onPress={onPress}
-        style={StyleSheet.absoluteFill}
-      />
-      {children}
+      <View style={[contentStyle, boxStyles.content]}>
+        <Pressable
+          accessibilityElementsHidden
+          accessible={false}
+          focusable={false}
+          importantForAccessibility="no-hide-descendants"
+          onPress={onPress}
+          style={StyleSheet.absoluteFill}
+        />
+        {children}
+      </View>
     </View>
   );
 }
+
+const boxStyles = StyleSheet.create({
+  // The inner view fills the box, and it shrinks to the fixed height of a
+  // single-line box, so that it clips what does not fit, as the box did.
+  content: { flexGrow: 1, flexShrink: 1 },
+});
 
 /**
  * Props for the search field. A field that keeps its focus fires no new

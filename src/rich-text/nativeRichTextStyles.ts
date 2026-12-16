@@ -73,11 +73,18 @@ export function createNativeRichTextStyles(theme: SharedUiTheme) {
       paddingTop: 7,
     },
     field: chrome.field,
+    // The frame paints and the body clips, on two views: see the surface.
     frame: {
       backgroundColor: theme.colors.surface,
       borderColor: theme.colors.controlBorder,
       borderRadius: theme.radii.md,
       borderWidth: 1,
+    },
+    frameBody: {
+      // The radius of the frame's inner edge, inside its 1px border.
+      borderRadius: Math.max(0, theme.radii.md - 1),
+      flexGrow: 1,
+      flexShrink: 1,
       overflow: "hidden",
     },
     frameFocused: {

@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Common. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-04, from `conductor/agents-md-ui`, the investigation of the hand-written mockups.
-- **Location:** `src/rich-text/domInline.web.ts:119-149`, `src/rich-text/domDecoration.web.ts:50`, `src/rich-text/nativeRichTextInline.tsx:120-144`, and `src/rich-text/nativeRichTextStyles.ts:106-112`.
+- **Location:** `src/rich-text/domInline.web.ts:119-149`, `src/rich-text/domDecoration.web.ts:50`, `src/rich-text/nativeRichTextInline.tsx:120-144`, and `src/rich-text/nativeRichTextStyles.ts:113-119`.
 - **Reason:** The rich-text renderers are outside the files of `conductor/agents-md-ui`, a change that edits only `AGENTS.md` and follow-up items.
 
 - **Terms:**
@@ -15,11 +15,11 @@
   - The protocol table draws a live selection as "The collaborator's accent at 22% alpha", at `docs/protocol/rich-text-collaboration.md:94`. It draws a comment anchor as an "Amber `soft` tint with a 2px amber underline", at line 92.
   - Lines 81-82 say that overlapping comment threads "nest outermost-first so the tint deepens where discussions overlap".
   - `withAlpha` builds the selection colour from the accent at 22% alpha, at `src/rich-text/richTextCollabPalette.ts:169`.
-  - `amberSoft` is opaque in all four theme presets: `#f4ecd8`, `#FBF1DC`, `#322a19`, and `#322913`. See `src/theme.tsx:146`, `:242`, `:288`, and `:323`.
+  - `amberSoft` is opaque in all four theme presets: `#f4ecd8`, `#FBF1DC`, `#322a19`, and `#322913`. See `src/theme.tsx:159`, `:258`, `:304`, and `:339`.
   - On web, `runHost` at `src/rich-text/domInline.web.ts:119-149` wraps each run. The selection span is outermost, then one `<mark>` for each thread, then the `ins` or `del`.
   - The comment of `runHost` says that the selection sits outermost "so its tint reads behind everything". But each `<mark>` paints the opaque `amberSoft` fill, at `src/rich-text/domDecoration.web.ts:50`. So the mark covers the selection tint. A second mark covers the first with the same colour.
   - On native, `runTextProps` at `src/rich-text/nativeRichTextInline.tsx:133-139` lists the selection colour first and the anchor style after it. The later `backgroundColor` wins, so `amberSoft` replaces the selection colour.
-  - Native also styles one anchor for each run. It reads only the innermost thread, at `nativeRichTextInline.tsx:124`. Both anchor styles at `src/rich-text/nativeRichTextStyles.ts:106-112` use the same `amberSoft`.
+  - Native also styles one anchor for each run. It reads only the innermost thread, at `nativeRichTextInline.tsx:124`. Both anchor styles at `src/rich-text/nativeRichTextStyles.ts:113-119` use the same `amberSoft`.
   - So on both platforms, a live selection does not show on commented words. Two overlapping threads also look like one.
   - The story "Two-user session" of `RichText/Collaboration` shows the selection case. The sample collaborator Robin starts with a selection of block 1 from offset 44 to 59. That range is the thread on "every workspace". See `src/stories/richTextCollab.stories.tsx:84` and `:107`.
   - Its committed baseline `tests/browser/snapshots.spec.ts-snapshots/richtext-collaboration--two-user-session-linux.png` shows "every workspace" with the amber tint, the underline, and the ring. The caret and name flag of Robin show at the end of the range. No rose selection tint shows.

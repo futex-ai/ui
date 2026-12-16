@@ -18,6 +18,7 @@ export const comboboxChipTouch = { chip: undefined, text: undefined } as const;
 
 export function ComboboxMultiSelectBox({
   children,
+  contentStyle,
   onEscape: _onEscape,
   onPress,
   style,
@@ -27,7 +28,7 @@ export function ComboboxMultiSelectBox({
     <Pressable
       {...focusRingProps}
       onPress={onPress}
-      style={style}
+      style={[contentStyle, style]}
       tabIndex={-1}
     >
       {children}

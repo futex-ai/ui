@@ -45,7 +45,7 @@ test("on web a focused ring keeps its CSS glow and ignores the theme's focusOutl
     root.render(
       createElement(SharedUiThemeProvider, {
         children: createElement(InsetHost),
-        theme: { colors: { focusOutline: "rgba(198, 243, 94, 0.5)" } },
+        theme: { focusOutline: "rgba(198, 243, 94, 0.5)" },
       }),
     ),
   );

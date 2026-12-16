@@ -22,9 +22,9 @@
   - The `## Review focus` section of `AGENTS.md` asks that a `.web` file and its native sibling keep the same behaviour and the same public props.
   - The hand-written mockup `docs/mockups/rich-text-editor.html` draws checked text plain, at line 254 for the phone and line 320 for the desktop.
   - The old `AGENTS.md` said that the `mockups` skill did not apply here. It called the files under `docs/mockups/` older design references. On 2026-11-04 the user chose the shared mockup rules instead. The change `conductor/agents-md-ui` removed the old bullet, so these files now count as mockups.
-  - The native look equals the native tracked deletion: `muted` text with a strikethrough in the text colour, at `nativeRichTextStyles.ts:113-116`.
-  - On native, a strike mark inside a checked item disappears into the line, because the strike mark also draws a strikethrough, at `nativeRichTextStyles.ts:100-102`.
-  - `muted` is `#69706a` in the default theme, at `src/theme.tsx:155`. That gives about 5.1:1 on white, so muted text meets the WCAG 1.4.3 floor of 4.5:1.
+  - The native look equals the native tracked deletion: `muted` text with a strikethrough in the text colour, at `nativeRichTextStyles.ts:120-123`.
+  - On native, a strike mark inside a checked item disappears into the line, because the strike mark also draws a strikethrough, at `nativeRichTextStyles.ts:107-109`.
+  - `muted` is `#69706a` in the default theme, at `src/theme.tsx:168`. That gives about 5.1:1 on white, so muted text meets the WCAG 1.4.3 floor of 4.5:1.
   - No commit or plan records why native strikes checked text. The style came with the native editor in pull request #115, commit `26d907c`, on 2026-07-22.
 - **Problem:** A checked item looks different on web and native. No requirement says which look is right.
 - **Impact if no action:** The same document reads differently on the two platforms, against the parity rule of `AGENTS.md`. On native, a checked item looks like a tracked deletion.
@@ -39,6 +39,6 @@
 - **Previous examples:** None found.
 - **Related:**
   - `plans/follow-ups/mockups-choose-side-of-mismatch.md`: work that waits for the answer. That item asks which side wins when a mockup and the product differ. Its answer settles how much the plain look of the mockup counts here.
-  - `plans/follow-ups/native-collab-marks-depart-from-protocol.md`: the same code. This item compares checked text with the native deletion style at `src/rich-text/nativeRichTextStyles.ts:113-116`. Option B of that item changes that style, so whichever item goes second compares again with the new style.
+  - `plans/follow-ups/native-collab-marks-depart-from-protocol.md`: the same code. This item compares checked text with the native deletion style at `src/rich-text/nativeRichTextStyles.ts:120-123`. Option B of that item changes that style, so whichever item goes second compares again with the new style.
 - **Recommendation:** B. It marks done items on both platforms without the strikethrough that the strike mark and tracked deletions use.
 - **Action:** ask the user, because no requirement says how checked text looks, so each option adds a requirement for the user to review.

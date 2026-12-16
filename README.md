@@ -145,7 +145,7 @@ The package name is `@firna/ui`. Public exports are available from:
   `createSharedUiTheme(overrides, base)`, the theme-wide `focusIndicator`
   (`SharedUiThemeProvider theme={{ focusIndicator: "outline" }}` swaps every
   control's focus glow for the browser outline at once), and the optional
-  `colors.focusOutline` that colors the native focus outline. See
+  `focusOutline` that colors the native focus outline. See
   [Theming](https://github.com/futex-ai/ui/blob/main/docs/theming.md) for the dark-mode contract and
   [Focus indicators](https://github.com/futex-ai/ui/blob/main/docs/focus-indicators.md) for the focus modes.
 - `@firna/ui/focusRing` for `useFocusRing`, `focusRingStyleFor`,
