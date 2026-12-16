@@ -22,9 +22,23 @@ export type DropdownListScrollHandle = Pick<
   focus?: () => void;
 };
 
+/** The row state that a {@link DropdownRowSlot} render function receives. */
+export type DropdownRowSlotState = {
+  /** The row's resolved content color: the color of the label beside it. */
+  color: string;
+  /**
+   * Whether the row draws its content inverted over a solid fill, as on the
+   * active row of the `solid` highlight. A slot that draws its own filled
+   * shape in the accent color, such as a letter mark, swaps its fill and glyph
+   * colors then, so the shape stays visible on the fill of the same color.
+   */
+  inverted: boolean;
+};
+
 /**
  * Content for a row's `leading`/`right` slot: either a plain node the caller
- * owns outright, or a render function handed the row's resolved content color.
+ * owns outright, or a render function handed the row's resolved content color
+ * and whether the row is inverted (see {@link DropdownRowSlotState}).
  *
  * A plain node is opaque to the library — it cannot be recolored — so an icon
  * hard-coded to `ink` stays near-black on the solid active fill while the label
@@ -37,7 +51,7 @@ export type DropdownListScrollHandle = Pick<
  */
 export type DropdownRowSlot =
   | ReactNode
-  | ((state: { color: string }) => ReactNode);
+  | ((state: DropdownRowSlotState) => ReactNode);
 
 export type DropdownListEntry =
   | { id: string; label: string; type: "divider" }

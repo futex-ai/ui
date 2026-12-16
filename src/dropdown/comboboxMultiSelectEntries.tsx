@@ -21,7 +21,9 @@ export function entriesForOptions(
     return {
       id: option.value,
       label: option.label,
-      leading: <OptionMark option={option} styles={styles} />,
+      leading: ({ inverted }) => (
+        <OptionMark inverted={inverted} option={option} styles={styles} />
+      ),
       onPress: () => onSelect(option.value),
       // Tinted from the row's content color rather than pinned to `primaryDeep`,
       // which all but vanishes (~1.3:1) on the solid active fill.
@@ -42,10 +44,18 @@ export function entriesForOptions(
   return rows;
 }
 
+/**
+ * The round letter mark before an option label. It is filled with the option
+ * color, or `primary`, under an `onSolid` letter. On an inverted row the fill
+ * is `primary` too, so the mark swaps the two colors: it keeps the contrast of
+ * its letter and stays a visible circle on the fill.
+ */
 function OptionMark({
+  inverted,
   option,
   styles,
 }: {
+  inverted: boolean;
   option: ComboboxMultiSelectOption;
   styles: ComboboxMultiSelectStyles;
 }) {
@@ -53,10 +63,17 @@ function OptionMark({
     <View
       style={[
         styles.mark,
-        option.color ? { backgroundColor: option.color } : null,
+        inverted ? styles.markInverted : null,
+        option.color && !inverted ? { backgroundColor: option.color } : null,
       ]}
     >
-      <Text style={styles.markText}>
+      <Text
+        style={[
+          styles.markText,
+          inverted ? styles.markTextInverted : null,
+          option.color && inverted ? { color: option.color } : null,
+        ]}
+      >
         {option.mark ?? option.label[0] ?? "?"}
       </Text>
     </View>

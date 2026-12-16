@@ -63,6 +63,21 @@ choice for content that owns its color regardless of row state (an avatar, a
 category swatch). For trailing _text_, prefer the library-styled `rightText`
 string over a hand-colored `right` node.
 
+The render function also receives `inverted`. It is `true` only on the active
+row of the `solid` highlight, where the row draws its content in `onSolid` over
+a solid fill. A slot that draws its own filled shape in the accent color, such
+as a letter mark or a badge, swaps its fill and its glyph colors when
+`inverted` is `true`. Otherwise the shape takes the color of the fill and
+disappears. The option mark of `ComboboxMultiSelect` does this:
+
+```tsx
+leading: ({ inverted }) => (
+  <View style={{ backgroundColor: inverted ? onSolid : primary }}>
+    <Text style={{ color: inverted ? primaryDeep : onSolid }}>A</Text>
+  </View>
+),
+```
+
 ## Controlled menus
 
 Pass `open` and `onOpenChange` for controlled state, `defaultOpen` for
