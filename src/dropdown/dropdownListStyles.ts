@@ -68,9 +68,9 @@ export function createDropdownListStyles(theme: SharedUiTheme) {
     },
     itemActiveSolid: { backgroundColor: theme.colors.primary },
     // Tone-colored solid fills for the active danger/amber rows. The deep
-    // accents (`roseDeep`/`amberDeep`) clear AA under white text — matching the
+    // accents (`roseDeep`/`amberDeep`) clear AA under `onSolid` text — matching the
     // badge's solid tones — so a destructive/cautionary row reads as red/amber
-    // beneath the inverted white label instead of an unreadable accent on the
+    // beneath the inverted `onSolid` label instead of an unreadable accent on the
     // green `primary` fill.
     itemActiveSolidDanger: { backgroundColor: theme.colors.roseDeep },
     itemActiveSolidWarning: { backgroundColor: theme.colors.amberDeep },
@@ -157,7 +157,8 @@ export type DropdownListStyles = Record<
 
 /**
  * How the focused (active) and selected option rows are highlighted:
- * - `solid` — focused row filled with `primary` under a white label (default).
+ * - `solid` — focused row filled with `primary` (`roseDeep`/`amberDeep` on a
+ *   `danger`/`amber` row) under an `onSolid` label (default).
  * - `ring` — focused row outlined with a `primary` ring, no fill.
  * - `ringFill` — focused row outlined with a `primary` ring over a light fill.
  * - `dot` — focused row gets a soft fill plus a leading `primary` dot.
@@ -283,7 +284,7 @@ export function dropdownRowHighlight(
 
 /**
  * Solid active-row fill keyed by tone: danger/amber rows take their deep accent
- * (`roseDeep`/`amberDeep`) so the fill carries the tone under white text, while
+ * (`roseDeep`/`amberDeep`) so the fill carries the tone under `onSolid` text, while
  * every other tone uses the `primary` fill.
  */
 function solidActiveFill(styles: DropdownListStyles, tone?: DropdownRowTone) {

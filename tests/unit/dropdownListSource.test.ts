@@ -126,29 +126,15 @@ test("dropdown row renders trailing rightText that inverts on the solid fill", (
 
 test("dropdown row slots can render against the active row's content color", () => {
   const types = readSource("../../src/dropdown/dropdownListTypes.ts");
-  const stylesSource = readSource("../../src/dropdown/dropdownListStyles.ts");
   const selector = readSource("../../src/dropdown/dropdownSelectorTypes.ts");
 
   // A caller node is opaque to the library, so an icon hard-coded to `ink`
   // stayed near-black on the `primary` fill while the label beside it inverted
-  // to white. Both slots take an optional render function instead. The state
-  // that each slot receives is tested in `nativeDropdownRowSlot.test.ts`.
+  // to `onSolid`. Both slots take an optional render function instead. The
+  // state that each slot receives for each row state, the tone accent
+  // included, is tested in `nativeDropdownRowSlot.test.ts`.
   assert.match(types, /leading\?: DropdownRowSlot;/);
   assert.match(types, /right\?: DropdownRowSlot;/);
-
-  // The highlight resolves the content color alongside the label style in the
-  // same state branch, so a slot always matches the label beside it.
-  assert.match(stylesSource, /contentColor: string;/);
-  assert.match(
-    stylesSource,
-    /labelStyle = styles\.itemLabelOnSolid;\s*secondaryStyle = styles\.itemSecondaryOnSolid;\s*contentColor = theme\.colors\.onSolid;/,
-  );
-  // Off the inverted row the tone accent wins, mirroring how `toneLabel`
-  // overrides the label style in DropdownList.
-  assert.match(
-    stylesSource,
-    /if \(!invertText\)[\s\S]*?tone === "danger"[\s\S]*?theme\.colors\.rose[\s\S]*?tone === "amber"[\s\S]*?theme\.colors\.amber/,
-  );
 
   // The selector's `right` option widens with the row slot it feeds.
   assert.match(selector, /right\?: DropdownRowSlot;/);

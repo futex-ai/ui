@@ -8,6 +8,7 @@ import { afterEach, test } from "node:test";
 import { createElement } from "react";
 import type { TestInstance } from "test-renderer";
 
+import { distinctTokenColors } from "./native/distinctTokenTheme";
 import { escapeFrom, escapeHandlerFor, tapOn } from "./native/nativeGestures";
 import {
   accessibilityItems,
@@ -27,7 +28,8 @@ import {
 resolveNativeStandIns();
 const { ComboboxMultiSelect } =
   await import("../../src/dropdown/ComboboxMultiSelect");
-const { defaultSharedUiTheme } = await import("../../src/theme");
+const { createSharedUiTheme, SharedUiThemeProvider } =
+  await import("../../src/theme");
 
 afterEach(cleanupNative);
 
@@ -165,16 +167,22 @@ function markOf(root: TestInstance, name: string) {
 }
 
 test("the active row of the solid highlight inverts its option mark, so the mark stays visible on the fill", async () => {
-  const { colors } = defaultSharedUiTheme;
+  // Each token has its own value, so a swap of `onSolid` for another token
+  // fails, as it would not with a shipped preset.
+  const theme = createSharedUiTheme({ colors: distinctTokenColors });
+  const { colors } = theme;
   const { container } = await renderNative(
-    createElement(ComboboxMultiSelect, {
-      label: "Project access",
-      onChange: () => undefined,
-      options: [
-        { label: "Alpha", value: "a" },
-        { color: "#8a3b12", label: "Beta", value: "b" },
-      ],
-      values: [],
+    createElement(SharedUiThemeProvider, {
+      children: createElement(ComboboxMultiSelect, {
+        label: "Project access",
+        onChange: () => undefined,
+        options: [
+          { label: "Alpha", value: "a" },
+          { color: "#8a3b12", label: "Beta", value: "b" },
+        ],
+        values: [],
+      }),
+      theme,
     }),
   );
   await fire(hiddenTapTarget(container).props.onPress);

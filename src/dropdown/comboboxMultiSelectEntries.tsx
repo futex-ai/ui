@@ -22,7 +22,11 @@ export function entriesForOptions(
       id: option.value,
       label: option.label,
       leading: ({ inverted }) => (
-        <OptionMark inverted={inverted} option={option} styles={styles} />
+        <OptionMark
+          inverted={inverted ?? false}
+          option={option}
+          styles={styles}
+        />
       ),
       onPress: () => onSelect(option.value),
       // Tinted from the row's content color rather than pinned to `primaryDeep`,

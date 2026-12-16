@@ -18,19 +18,22 @@ import {
   renderNative,
   resolveNativeStandIns,
 } from "./native/nativeRender";
+import { distinctTokenColors } from "./native/distinctTokenTheme";
 
 resolveNativeStandIns();
 const { DropdownList } = await import("../../src/dropdown/DropdownList");
-const { defaultSharedUiTheme } = await import("../../src/theme");
+const { createSharedUiTheme, SharedUiThemeProvider } =
+  await import("../../src/theme");
 
 afterEach(cleanupNative);
 
-const colors = defaultSharedUiTheme.colors;
+const theme = createSharedUiTheme({ colors: distinctTokenColors });
+const colors = theme.colors;
 
 /** The last slot state that each row's leading and trailing slots received. */
 async function slotStates(variant: DropdownHighlightVariant) {
   const states = new Map<string, DropdownRowSlotState>();
-  const row = (id: string, selected: boolean) => ({
+  const row = (id: string, selected: boolean, tone?: "danger") => ({
     id,
     label: id,
     leading: (state: DropdownRowSlotState) => {
@@ -42,19 +45,24 @@ async function slotStates(variant: DropdownHighlightVariant) {
       return null;
     },
     selected,
+    tone,
     type: "item" as const,
   });
   await renderNative(
-    createElement(DropdownList, {
-      activeId: "active",
-      entries: [
-        row("active", false),
-        row("selected", true),
-        row("rest", false),
-      ],
-      highlightVariant: variant,
-      maxHeight: 400,
-      onClose: () => undefined,
+    createElement(SharedUiThemeProvider, {
+      children: createElement(DropdownList, {
+        activeId: "active",
+        entries: [
+          row("active", false),
+          row("selected", true),
+          row("rest", false),
+          row("danger", false, "danger"),
+        ],
+        highlightVariant: variant,
+        maxHeight: 400,
+        onClose: () => undefined,
+      }),
+      theme,
     }),
   );
   return Object.fromEntries(states);
@@ -64,10 +72,13 @@ test("the solid active row hands its slots the onSolid color and the inversion",
   const inverted = { color: colors.onSolid, inverted: true };
   const selected = { color: colors.primaryDeep, inverted: false };
   const rest = { color: colors.ink, inverted: false };
+  const danger = { color: colors.rose, inverted: false };
 
   assert.deepEqual(await slotStates("solid"), {
     "active leading": inverted,
     "active right": inverted,
+    "danger leading": danger,
+    "danger right": danger,
     "rest leading": rest,
     "rest right": rest,
     "selected leading": selected,
@@ -75,12 +86,24 @@ test("the solid active row hands its slots the onSolid color and the inversion",
   });
 });
 
-test("an active row of the ring, ringFill, and dot highlights is not inverted", async () => {
+test("the active and selected rows of the ring, ringFill, and dot highlights are not inverted", async () => {
+  // `ring` and `ringFill` leave a selected row flat, so its slots get `ink`.
+  const expected = {
+    dot: colors.primaryDeep,
+    ring: colors.ink,
+    ringFill: colors.ink,
+  } as const;
   for (const variant of ["ring", "ringFill", "dot"] as const) {
     const states = await slotStates(variant);
     assert.deepEqual(
-      states["active leading"],
-      { color: colors.primaryDeep, inverted: false },
+      {
+        active: states["active leading"],
+        selected: states["selected leading"],
+      },
+      {
+        active: { color: colors.primaryDeep, inverted: false },
+        selected: { color: expected[variant], inverted: false },
+      },
       variant,
     );
     await cleanupNative();

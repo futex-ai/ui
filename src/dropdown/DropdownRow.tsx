@@ -68,7 +68,7 @@ export function DropdownRow({
     tone: entry.tone,
   });
   // The solid active fill carries the tone (a red/amber fill) under an inverted
-  // white label, so the tone accent text yields there — the accent would be
+  // `onSolid` label, so the tone accent text yields there — the accent would be
   // unreadable on the fill. Off the inverted row the accent colors the label.
   const toneLabel = highlight.invertText
     ? null

@@ -25,10 +25,9 @@ export type DropdownListScrollHandle = Pick<
 /** The row state that a {@link DropdownRowSlot} render function receives. */
 export type DropdownRowSlotState = {
   /**
-   * The row's resolved content color: the color of the label beside it. It is
-   * `onSolid` on the active row of the `solid` highlight, `primaryDeep` on the
-   * other active and selected rows, and `ink` at rest. Off the `solid` active
-   * row, a `danger` or `amber` row gives its tone accent, `rose` or `amber`.
+   * The row's resolved content color: always the color of the label beside it,
+   * for every highlight variant, row state, and tone. It is `onSolid` when
+   * `inverted` is `true`.
    */
   color: string;
   /**
@@ -36,8 +35,12 @@ export type DropdownRowSlotState = {
    * active row of the `solid` highlight. A slot that draws its own filled
    * shape in the accent color, such as a letter mark, swaps its fill and glyph
    * colors then, so the shape stays visible on the fill of the same color.
+   *
+   * A dropdown row always sets it. It is optional so that code which calls a
+   * slot function with the color alone keeps compiling. Read an absent value
+   * as `false`.
    */
-  inverted: boolean;
+  inverted?: boolean;
 };
 
 /**

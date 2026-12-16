@@ -31,7 +31,8 @@ select-only picker.
 
 ## Row slots and the active-row color
 
-The default `solid` highlight fills the active row with `primary` and inverts
+The default `solid` highlight fills the active row with `primary`, or with
+`roseDeep` on a `danger` row and `amberDeep` on an `amber` row, and inverts
 everything the library renders itself — `label`, `secondary`, `rightText`, and
 the selection check — to `onSolid`. It cannot recolor a node it was merely handed,
 so a `leading`/`right` node with a hard-coded color (`<Icon color={ink} />`)
@@ -55,15 +56,15 @@ const entries: DropdownListEntry[] = [
 ];
 ```
 
-The color tracks the label for the same row state.
-[`DropdownRowSlotState`](dropdownListTypes.ts) lists the color of each row
-state. A plain node still passes through untouched, which is the right
+The color is always the color of the label beside it, for every highlight
+variant, row state, and tone. A plain node still passes through untouched, which is the right
 choice for content that owns its color regardless of row state (an avatar, a
 category swatch). For trailing _text_, prefer the library-styled `rightText`
 string over a hand-colored `right` node.
 
-The render function also receives `inverted`. It is `true` only on the active
-row of the `solid` highlight, where the row draws its content in `onSolid` over
+The render function also receives `inverted`. A dropdown row always sets it,
+but the field is optional, so read an absent value as `false`. It is `true`
+only on the active row of the `solid` highlight, where the row draws its content in `onSolid` over
 a solid fill. A slot that draws its own filled shape in the accent color, such
 as a letter mark or a badge, swaps its fill and its glyph colors when
 `inverted` is `true`. Otherwise the shape takes the color of the fill and
