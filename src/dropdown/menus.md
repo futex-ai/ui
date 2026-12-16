@@ -33,9 +33,9 @@ select-only picker.
 
 The default `solid` highlight fills the active row with `primary` and inverts
 everything the library renders itself — `label`, `secondary`, `rightText`, and
-the selection check — to white. It cannot recolor a node it was merely handed,
+the selection check — to `onSolid`. It cannot recolor a node it was merely handed,
 so a `leading`/`right` node with a hard-coded color (`<Icon color={ink} />`)
-stays near-black on that fill while the label beside it turns white.
+stays near-black on that fill while the label beside it turns `onSolid`.
 
 Both slots therefore accept either a plain node or a render function receiving
 the row's resolved content color, so a caller can tint its own glyph from any
@@ -55,10 +55,9 @@ const entries: DropdownListEntry[] = [
 ];
 ```
 
-The color tracks the label for the same row state: `surface` (white) on the
-solid active fill, `primaryDeep` on the other active/selected variants, `ink` at
-rest, and the tone accent (`rose` / `amber`) on a `danger` / `amber` row off the
-inverted fill. A plain node still passes through untouched, which is the right
+The color tracks the label for the same row state.
+[`DropdownRowSlotState`](dropdownListTypes.ts) lists the color of each row
+state. A plain node still passes through untouched, which is the right
 choice for content that owns its color regardless of row state (an avatar, a
 category swatch). For trailing _text_, prefer the library-styled `rightText`
 string over a hand-colored `right` node.

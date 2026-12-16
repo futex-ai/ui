@@ -24,7 +24,12 @@ export type DropdownListScrollHandle = Pick<
 
 /** The row state that a {@link DropdownRowSlot} render function receives. */
 export type DropdownRowSlotState = {
-  /** The row's resolved content color: the color of the label beside it. */
+  /**
+   * The row's resolved content color: the color of the label beside it. It is
+   * `onSolid` on the active row of the `solid` highlight, `primaryDeep` on the
+   * other active and selected rows, and `ink` at rest. Off the `solid` active
+   * row, a `danger` or `amber` row gives its tone accent, `rose` or `amber`.
+   */
   color: string;
   /**
    * Whether the row draws its content inverted over a solid fill, as on the
@@ -42,7 +47,7 @@ export type DropdownRowSlotState = {
  *
  * A plain node is opaque to the library — it cannot be recolored — so an icon
  * hard-coded to `ink` stays near-black on the solid active fill while the label
- * beside it inverts to white. Pass a function instead to tint your own glyph
+ * beside it inverts to `onSolid`. Pass a function instead to tint your own glyph
  * with the row's color, whichever icon set it comes from:
  *
  * ```tsx
@@ -88,8 +93,8 @@ export type DropdownListEntry =
       right?: DropdownRowSlot;
       /**
        * Trailing text (e.g. an account code) rendered in the right slot — the
-       * string companion to `right`. Library-styled, so it inverts to white on
-       * the solid active fill instead of vanishing as muted grey. Prefer this
+       * string companion to `right`. Library-styled, so it inverts to `onSolid`
+       * on the solid active fill instead of vanishing as muted grey. Prefer this
        * over a hand-colored `right` node for trailing text; `right` takes
        * precedence and suppresses the selection check when both are set.
        */

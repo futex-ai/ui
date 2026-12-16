@@ -181,12 +181,12 @@ export type DropdownRowHighlight = {
    * slots), tracking the label color for the same row state. The library can
    * only recolor what it renders itself, so a slot node hard-coded to `ink`
    * stays near-black on the `primary` fill while the label beside it inverts to
-   * white; handing this color to a slot render function lets the caller tint
+   * `onSolid`; handing this color to a slot render function lets the caller tint
    * its own glyph to match.
    */
   contentColor: string;
   /**
-   * Whether the row's text is inverted to white over a solid fill. When set,
+   * Whether the row's text is inverted to `onSolid` over a solid fill. When set,
    * the caller suppresses the tone accent so the inverted label/subtext wins.
    */
   invertText: boolean;

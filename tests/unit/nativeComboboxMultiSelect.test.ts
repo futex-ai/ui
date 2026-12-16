@@ -20,6 +20,7 @@ import {
 import {
   accessibilityCalls,
   focusedTextInput,
+  StyleSheet,
   TextInputHandle,
 } from "./native/reactNative";
 
@@ -158,17 +159,9 @@ function markOf(root: TestInstance, name: string) {
   const mark = letter[0].parent;
   assert.ok(mark, `the mark of ${name}`);
   return {
-    fill: flatStyle(mark.props.style).backgroundColor,
-    letter: flatStyle(letter[0].props.style).color,
+    fill: StyleSheet.flatten(mark.props.style).backgroundColor,
+    letter: StyleSheet.flatten(letter[0].props.style).color,
   };
-}
-
-/** A style array merged as React Native merges it, later entries winning. */
-function flatStyle(style: unknown): Record<string, unknown> {
-  if (Array.isArray(style)) {
-    return Object.assign({}, ...style.map(flatStyle));
-  }
-  return style && typeof style === "object" ? { ...style } : {};
 }
 
 test("the active row of the solid highlight inverts its option mark, so the mark stays visible on the fill", async () => {
