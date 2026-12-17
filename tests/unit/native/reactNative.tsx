@@ -25,6 +25,8 @@
 import { createElement, useEffect, useImperativeHandle, useRef } from "react";
 import type { ReactNode, Ref } from "react";
 
+import { flattenStyle } from "../../../src/primitives/dom/resolveStyle";
+
 type HostProps = { [prop: string]: unknown; children?: ReactNode };
 
 /** The state that a `Pressable` gives a function `style` or `children`. */
@@ -267,7 +269,9 @@ export const StyleSheet = {
   absoluteFillObject: absoluteFill,
   compose: <T,>(first: T, second: T) => [first, second],
   create: <T,>(styles: T) => styles,
-  flatten: <T,>(style: T) => style,
+  // The library's own merge, which drops falsy entries and lets later entries
+  // win, as React Native's `StyleSheet.flatten` does.
+  flatten: flattenStyle,
   hairlineWidth: 1,
 };
 

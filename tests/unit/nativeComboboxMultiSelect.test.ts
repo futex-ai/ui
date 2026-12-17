@@ -8,6 +8,7 @@ import { afterEach, test } from "node:test";
 import { createElement } from "react";
 import type { TestInstance } from "test-renderer";
 
+import { distinctTokenColors } from "./native/distinctTokenTheme";
 import { escapeFrom, escapeHandlerFor, tapOn } from "./native/nativeGestures";
 import {
   accessibilityItems,
@@ -20,12 +21,15 @@ import {
 import {
   accessibilityCalls,
   focusedTextInput,
+  StyleSheet,
   TextInputHandle,
 } from "./native/reactNative";
 
 resolveNativeStandIns();
 const { ComboboxMultiSelect } =
   await import("../../src/dropdown/ComboboxMultiSelect");
+const { createSharedUiTheme, SharedUiThemeProvider } =
+  await import("../../src/theme");
 
 afterEach(cleanupNative);
 
@@ -146,4 +150,60 @@ test("after the escape gesture, typing, a press on the field, or a press on the 
   await fire(hiddenTapTarget(container).props.onPress);
   assert.equal(showsResult(container, "Gamma"), true);
   assert.equal(focusedTextInput()?.props.placeholder, "Search to add...");
+});
+
+/** The fill of the option mark in the result row of `name`, and its letter color. */
+function markOf(root: TestInstance, name: string) {
+  const letter = elementNamed(root, name).queryAll(
+    (node) => node.type === "Text" && node.children.join("") === name[0],
+  );
+  assert.equal(letter.length, 1, `one mark letter in the row of ${name}`);
+  const mark = letter[0].parent;
+  assert.ok(mark, `the mark of ${name}`);
+  return {
+    fill: StyleSheet.flatten(mark.props.style).backgroundColor,
+    letter: StyleSheet.flatten(letter[0].props.style).color,
+  };
+}
+
+test("the active row of the solid highlight inverts its option mark, so the mark stays visible on the fill", async () => {
+  // Each token has its own value, so a swap of `onSolid` for another token
+  // fails, as it would not with a shipped preset.
+  const theme = createSharedUiTheme({ colors: distinctTokenColors });
+  const { colors } = theme;
+  const { container } = await renderNative(
+    createElement(SharedUiThemeProvider, {
+      children: createElement(ComboboxMultiSelect, {
+        label: "Project access",
+        onChange: () => undefined,
+        options: [
+          { label: "Alpha", value: "a" },
+          { color: "#8a3b12", label: "Beta", value: "b" },
+        ],
+        values: [],
+      }),
+      theme,
+    }),
+  );
+  await fire(hiddenTapTarget(container).props.onPress);
+
+  // The results open with the first row active.
+  assert.deepEqual(markOf(container, "Alpha"), {
+    fill: colors.onSolid,
+    letter: colors.primaryDeep,
+  });
+  assert.deepEqual(markOf(container, "Beta"), {
+    fill: "#8a3b12",
+    letter: colors.onSolid,
+  });
+
+  await fire(elementNamed(container, "Beta").props.onHoverIn);
+  assert.deepEqual(markOf(container, "Alpha"), {
+    fill: colors.primary,
+    letter: colors.onSolid,
+  });
+  assert.deepEqual(markOf(container, "Beta"), {
+    fill: colors.onSolid,
+    letter: "#8a3b12",
+  });
 });

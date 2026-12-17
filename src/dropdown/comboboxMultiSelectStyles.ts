@@ -146,12 +146,18 @@ export function createComboboxMultiSelectStyles(
       justifyContent: "center",
       width: 24,
     },
+    // The mark on an inverted row (the `solid` active fill). That fill is the
+    // `primary` of the resting mark, so the mark swaps its two colors to stay a
+    // visible circle. `primaryDeep` gives its letter more contrast on `onSolid`
+    // than `primary` does, in the light and the dark themes.
+    markInverted: { backgroundColor: theme.colors.onSolid },
     markText: {
       ...baseText,
       color: theme.colors.onSolid,
       fontSize: 11,
       fontWeight: "800",
     },
+    markTextInverted: { color: theme.colors.primaryDeep },
     required: { color: theme.colors.rose },
     wrap: { position: "relative" },
   });

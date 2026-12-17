@@ -31,11 +31,12 @@ select-only picker.
 
 ## Row slots and the active-row color
 
-The default `solid` highlight fills the active row with `primary` and inverts
+The default `solid` highlight fills the active row with `primary`, or with
+`roseDeep` on a `danger` row and `amberDeep` on an `amber` row, and inverts
 everything the library renders itself — `label`, `secondary`, `rightText`, and
-the selection check — to white. It cannot recolor a node it was merely handed,
+the selection check — to `onSolid`. It cannot recolor a node it was merely handed,
 so a `leading`/`right` node with a hard-coded color (`<Icon color={ink} />`)
-stays near-black on that fill while the label beside it turns white.
+stays near-black on that fill while the label beside it turns `onSolid`.
 
 Both slots therefore accept either a plain node or a render function receiving
 the row's resolved content color, so a caller can tint its own glyph from any
@@ -55,13 +56,27 @@ const entries: DropdownListEntry[] = [
 ];
 ```
 
-The color tracks the label for the same row state: `surface` (white) on the
-solid active fill, `primaryDeep` on the other active/selected variants, `ink` at
-rest, and the tone accent (`rose` / `amber`) on a `danger` / `amber` row off the
-inverted fill. A plain node still passes through untouched, which is the right
+The color is always the color of the label beside it, for every highlight
+variant, row state, and tone. A plain node still passes through untouched, which is the right
 choice for content that owns its color regardless of row state (an avatar, a
 category swatch). For trailing _text_, prefer the library-styled `rightText`
 string over a hand-colored `right` node.
+
+The render function also receives `inverted`. A dropdown row always sets it,
+but the field is optional, so read an absent value as `false`. It is `true`
+only on the active row of the `solid` highlight, where the row draws its content in `onSolid` over
+a solid fill. A slot that draws its own filled shape in the accent color, such
+as a letter mark or a badge, swaps its fill and its glyph colors when
+`inverted` is `true`. Otherwise the shape takes the color of the fill and
+disappears. The option mark of `ComboboxMultiSelect` does this:
+
+```tsx
+leading: ({ inverted }) => (
+  <View style={{ backgroundColor: inverted ? onSolid : primary }}>
+    <Text style={{ color: inverted ? primaryDeep : onSolid }}>A</Text>
+  </View>
+),
+```
 
 ## Controlled menus
 

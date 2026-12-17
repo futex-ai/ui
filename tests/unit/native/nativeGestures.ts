@@ -6,16 +6,10 @@
 import type { TestInstance } from "test-renderer";
 
 import { fire } from "./nativeRender";
-
-function flatStyle(style: unknown): Record<string, unknown> {
-  if (Array.isArray(style)) {
-    return Object.assign({}, ...style.map(flatStyle));
-  }
-  return typeof style === "object" && style !== null ? { ...style } : {};
-}
+import { StyleSheet } from "./reactNative";
 
 function fillsParent(node: TestInstance): boolean {
-  const style = flatStyle(node.props.style);
+  const style = StyleSheet.flatten(node.props.style);
   return (
     style.position === "absolute" &&
     [style.top, style.right, style.bottom, style.left].every(
@@ -45,7 +39,8 @@ function hitView(
   element: TestInstance,
 ): TestInstance | null {
   const pointerEvents =
-    node.props.pointerEvents ?? flatStyle(node.props.style).pointerEvents;
+    node.props.pointerEvents ??
+    StyleSheet.flatten(node.props.style).pointerEvents;
   if (pointerEvents === "none") {
     return null;
   }
@@ -55,7 +50,7 @@ function hitView(
       .map((child, index) => ({
         child,
         index,
-        z: Number(flatStyle(child.props.style).zIndex ?? 0),
+        z: Number(StyleSheet.flatten(child.props.style).zIndex ?? 0),
       }))
       .sort((a, b) => b.z - a.z || b.index - a.index);
     for (const { child } of children) {

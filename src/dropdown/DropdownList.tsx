@@ -50,6 +50,7 @@ export type {
   DropdownListEntry,
   DropdownListRole,
   DropdownRowSlot,
+  DropdownRowSlotState,
 } from "./dropdownListTypes";
 
 type DropdownListProps = {
