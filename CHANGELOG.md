@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.4.0](https://github.com/futex-ai/ui/compare/v5.3.0...v5.4.0) (2026-12-19)
+
+
+### Features
+
+* **focus-ring:** draw a native focus outline on iOS and Android ([#195](https://github.com/futex-ai/ui/issues/195)) ([e3753a7](https://github.com/futex-ai/ui/commit/e3753a78e2b8dc0a907384854d12f1044a8a5941))
+* **sheet:** make native sheets reachable by screen readers ([#193](https://github.com/futex-ai/ui/issues/193)) ([8a0a81f](https://github.com/futex-ai/ui/commit/8a0a81f03874012d01b4ff3c9fcd4c1d67035aea))
+
+
+### Bug Fixes
+
+* **dropdown:** keep the combobox option mark visible on the active row ([#196](https://github.com/futex-ai/ui/issues/196)) ([dfd0244](https://github.com/futex-ai/ui/commit/dfd02444b8a19d324d577a36b4f543a8bf4c2b16))
+* **dropdown:** let screen readers reach the native chip multi-select ([8a0a81f](https://github.com/futex-ai/ui/commit/8a0a81f03874012d01b4ff3c9fcd4c1d67035aea))
+
 ## [5.3.0](https://github.com/futex-ai/ui/compare/v5.2.0...v5.3.0) (2026-11-28)
 
 ### Features
