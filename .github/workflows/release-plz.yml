@@ -18,7 +18,10 @@ jobs:
   release:
     name: Release @firna/ui
     if: github.repository == 'futex-ai/ui'
-    runs-on: instabox-medium
+    # npm verifies the provenance statement of `npm publish` only from a
+    # GitHub-hosted runner, so this job keeps one (5.4.0 failed with E422 on a
+    # self-hosted runner).
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
       id-token: write
