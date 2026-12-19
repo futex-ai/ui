@@ -264,17 +264,6 @@ const absoluteFill = {
   top: 0,
 };
 
-/**
- * Merges a style value into one object, as React Native's `flatten` does: an
- * array merges in order, and a falsy entry adds nothing.
- */
-function flattenStyle(style: unknown): Record<string, unknown> | undefined {
-  if (Array.isArray(style)) {
-    return Object.assign({}, ...style.map(flattenStyle));
-  }
-  return typeof style === "object" && style !== null ? { ...style } : undefined;
-}
-
 export const StyleSheet = {
   absoluteFill,
   absoluteFillObject: absoluteFill,
