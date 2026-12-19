@@ -69,13 +69,15 @@ import { Input, Textarea } from "@firna/ui/input";
 
 Like `plain`, a seamless field has no border to recolor, so surface any
 validation error through the surrounding layout rather than the box. Its only
-focus indicator is the shared ring (there is no border to recolor and the native
-platform affordance remains), which by default is an **outset** glow. An `overflow: hidden`
-ancestor — the very containers this variant targets, such as a table cell or a
-truncating card — clips that glow, so pass `focusRingInset` to draw the ring
-inside the box instead and keep a visible focus indicator (WCAG 2.1 2.4.7). On a
-zero-padding seamless field the inset ring paints over the text edges, so where
-you can, prefer reserving a little padding on the clipping ancestor.
+focus indicator is the shared ring (there is no border to recolor), which by
+default is an **outset** glow, and on native an outset
+[focus outline](../../docs/focus-indicators.md#native-focus-outline). An
+`overflow: hidden` ancestor — the very containers this variant targets, such as
+a table cell or a truncating card — clips that ring, so pass `focusRingInset` to
+draw it inside the box instead, on web and on native, and keep a visible focus
+indicator (WCAG 2.1 2.4.7). On a zero-padding seamless field the inset ring
+paints over the text edges, so where you can, prefer reserving a little padding
+on the clipping ancestor.
 
 When the field sits inside a surface that already shows focus — a search bar
 that highlights itself, a grid cell with its own selection ring — pass

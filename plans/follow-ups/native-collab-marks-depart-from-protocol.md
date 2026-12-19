@@ -3,7 +3,7 @@
 - **Severity:** Medium. **Likelihood:** Common. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-11-04, from `conductor/agents-md-ui`, the investigation of the hand-written mockups.
-- **Location:** `src/rich-text/nativeRichTextStyles.ts:106-119`, `src/rich-text/nativeRichTextInline.tsx:107-146`, `src/rich-text/domDecoration.web.ts:42-92`, `docs/protocol/rich-text-collaboration.md:88-96`, and `docs/protocol/rich-text-collaboration.md:137-147`.
+- **Location:** `src/rich-text/nativeRichTextStyles.ts:113-126`, `src/rich-text/nativeRichTextInline.tsx:107-146`, `src/rich-text/domDecoration.web.ts:42-92`, `docs/protocol/rich-text-collaboration.md:88-96`, and `docs/protocol/rich-text-collaboration.md:137-147`.
 - **Reason:** The native rich-text files and the collaboration protocol are outside the files of `conductor/agents-md-ui`, a change that edits only `AGENTS.md` and follow-up items.
 
 - **Terms:**
@@ -20,7 +20,7 @@
     - Line 92, comment anchor: "Amber `soft` tint with a 2px amber underline".
     - Line 93, active comment anchor: "The same, plus a 1px inset amber ring".
   - The web renderer draws these rows with line colours, 2px lines, and the ring. See `src/rich-text/domDecoration.web.ts:42-66` for anchors and `:69-92` for insertions and deletions.
-  - The native renderer draws each run as a nested `Text` inside the `TextInput` of the block, at `src/rich-text/nativeRichTextInline.tsx:54-65`. `runTextProps` at `:107-146` takes its styles from `src/rich-text/nativeRichTextStyles.ts:106-119`.
+  - The native renderer draws each run as a nested `Text` inside the `TextInput` of the block, at `src/rich-text/nativeRichTextInline.tsx:54-65`. `runTextProps` at `:107-146` takes its styles from `src/rich-text/nativeRichTextStyles.ts:113-126`.
   - Native draws the four marks like this:
     - Comment anchor: the `amberSoft` tint only, with no underline.
     - Active comment anchor: the tint and a plain underline in the text colour, with no ring.
@@ -33,7 +33,7 @@
     - `TextStyle` has no thickness and no offset for a text line, at `Libraries/StyleSheet/StyleSheetTypes.d.ts:633-640`.
     - A text run carries only text attributes, such as colours, font, lines, and shadow, at `ReactCommon/react/renderer/attributedstring/TextAttributes.h:42-87`. It has no border, so it cannot draw a ring.
   - So native text cannot draw a 2px line or a ring on either platform, or a line colour on Android. iOS can draw the accent and amber line colours. The code does not set them.
-  - No commit, plan, or comment records why native departs from the table. The comment at `nativeRichTextStyles.ts:103-105` explains only why every anchor uses one amber tone.
+  - No commit, plan, or comment records why native departs from the table. The comment at `nativeRichTextStyles.ts:110-112` explains only why every anchor uses one amber tone.
   - Nobody checked these styles on a device. No native screenshot exists. The protocol calls the on-device pass manual, at lines 193-194. Pull request #152 merged on 2026-08-21. Its plan, `plans/rich-text-collaboration-visuals.md`, deferred that pass, at lines 109-110. No story of the native Storybook shows the overlay: `storybook-native/stories/RichTextEditor.stories.tsx` passes no collaboration props.
   - The protocol already records two native exceptions. Remote carets are initials discs beside the text, at lines 141-143. On Android the innermost `textDecorationLine` wins, at lines 146-147.
   - Each change also has words. The native run label says "Insertion suggested by" or "Deletion suggested by" and the name, at `nativeRichTextInline.tsx:126-128`. The rail card names the author too, as lines 164-167 require.
@@ -55,7 +55,7 @@
 - **Related:**
   - `plans/follow-ups/comment-anchor-underline-edge-rule.md`: work that waits for the answer. That item asks whether the underline on a tinted anchor is a banned edge strip under the new edge rule of the `product-ui` skill. Its answer decides whether option B adds an anchor underline on native.
   - `plans/follow-ups/comment-anchor-hides-selection-tint.md`: the same code and a shared wider fix. Both items change the anchor styles of `runTextProps`. The shared function of option B can also compose the fill that item needs.
-  - `plans/follow-ups/checklist-checked-text-parity.md`: the same code. That item compares the look of checked text with the native deletion style at `nativeRichTextStyles.ts:113-116`, and option B here changes that style. Whichever item goes second compares again with the new style.
+  - `plans/follow-ups/checklist-checked-text-parity.md`: the same code. That item compares the look of checked text with the native deletion style at `nativeRichTextStyles.ts:120-123`, and option B here changes that style. Whichever item goes second compares again with the new style.
   - `plans/follow-ups/mockups-choose-side-of-mismatch.md` and `plans/follow-ups/mockups-meet-mockups-skill.md`: the same code. They compare the same native styles with the mockup, so a change here changes what they compare.
   - `plans/follow-ups/delete-completed-plans.md`: the same work. That task merges the deferred on-device pass of `plans/rich-text-collaboration-visuals.md` into this item, which already holds that device check.
   - `plans/follow-ups/docs-name-react-native-web.md`: the same line. That item rewrites `docs/protocol/rich-text-collaboration.md:5`, which this item gives as the evidence that the overlay runs on web, iOS, and Android. The rewrite changes only the name of the web platform, so the evidence stays true.

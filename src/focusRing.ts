@@ -8,13 +8,7 @@ import {
 } from "react";
 import { Platform, TextStyle, ViewStyle } from "./primitives/reactNative";
 
-import {
-  DEFAULT_FOCUS_RING_ALPHA,
-  DEFAULT_FOCUS_RING_COLOR,
-  DEFAULT_FOCUS_RING_WIDTH,
-  focusRingColorFor,
-  focusRingCssVariablesFor,
-} from "./focusRingCss";
+import { focusRingColorFor, focusRingCssVariablesFor } from "./focusRingCss";
 import {
   focusRingDomPropsFor,
   focusRingHostPropsFor,
@@ -23,7 +17,13 @@ import {
   type FocusRingHostProps,
   type FocusRingTarget,
 } from "./focusRingHost";
+import { focusMarkStyleFor } from "./focusRingStyle";
 import { useFocusRingStylesheet } from "./focusRingStylesheet";
+import {
+  webFocusTarget,
+  type FocusEventLike,
+  type WebFocusTarget,
+} from "./focusRingWebTarget";
 import { useSharedUiTheme } from "./theme";
 
 export {
@@ -40,6 +40,7 @@ export {
   type FocusRingHostProps,
   type FocusRingTarget,
 } from "./focusRingHost";
+export { focusRingStyleFor } from "./focusRingStyle";
 
 export const hideWebOutline = { outlineStyle: "none" } as unknown as TextStyle;
 
@@ -58,22 +59,34 @@ export type FocusRingVariables = ViewStyle & CSSProperties;
 
 export type FocusRingOptions = {
   /**
-   * Glow color. Defaults to the active theme's `primary`. Pass a higher-contrast
-   * value when the control sits on a tinted/primary surface so the glow keeps a
-   * 3:1 contrast against its backdrop (WCAG 2.1 — 1.4.11 Non-text Contrast, AA).
+   * Glow color. `useFocusRing` defaults to the active theme's `primary`, and
+   * `focusRingStyleFor` to `#4f7864`. The default glow is soft: it measures
+   * below 3:1 against the standard surfaces. Pass a stronger color where a
+   * control needs a 3:1 mark (WCAG 2.1 — 1.4.11 Non-text Contrast, AA), for
+   * example on a tinted or primary surface. On native it also colors the focus
+   * outline, in place of the theme's `focusOutline`.
    */
   color?: string;
-  /** Glow spread radius in px — how far the halo extends. Default 4. */
+  /**
+   * Glow spread radius in px — how far the halo extends, and the width of the
+   * native focus outline. Default 4.
+   */
   width?: number;
   /**
    * Positive draws the glow *outside* the box (the default). Pass a negative
    * value to draw an *inset* glow when the control lives inside an
    * `overflow: hidden` ancestor (e.g. the segmented pill, the date wheel's
    * snap-scroll column) that would otherwise clip an outset shadow. Only the
-   * sign is used — the halo size comes from `width`. Default 2.
+   * sign is used — the halo size comes from `width`. Default 2. On native a
+   * negative value draws the focus outline inside the box.
    */
   offset?: number;
-  /** Glow opacity, 0–1. Lower is softer; raise it for more presence. Default 0.35. */
+  /**
+   * Glow opacity, 0–1. Lower is softer; raise it for more presence. Default
+   * 0.35. It applies only to a `#rgb` or `#rrggbb` color; any other color
+   * keeps its own opacity. On native it sets the opacity of the outline color
+   * too, unless the theme's `focusOutline` gives that color.
+   */
   alpha?: number;
   /**
    * Relationship from the painted box to the real focus target. The default
@@ -97,7 +110,10 @@ export type FocusRingOptions = {
 /** Stable legacy style; hook-driven web painting now lives entirely in CSS. */
 const EMPTY_RING_STYLE = Object.freeze({}) as ViewStyle;
 
-/** Stable empty variables returned on native and while the ring is disabled. */
+/**
+ * Stable empty variables returned while the ring is disabled, and on native
+ * while the control has no focus.
+ */
 const EMPTY_RING_VARIABLES = Object.freeze({}) as FocusRingVariables;
 
 /** Stable empty host props returned on native and for a `self` focus target. */
@@ -108,75 +124,24 @@ type FocusState = {
   focusVisible: boolean;
 };
 
-type FocusEventLike = {
-  currentTarget?: unknown;
-};
-
-type WebFocusEventType = "blur" | "keydown" | "pointerdown";
-
-type WebFocusTarget = {
-  addEventListener: (
-    type: WebFocusEventType,
-    listener: () => void,
-    options?: { once?: boolean },
-  ) => void;
-  matches: (selector: string) => boolean;
-  removeEventListener: (type: WebFocusEventType, listener: () => void) => void;
-};
-
 const UNFOCUSED_STATE = Object.freeze({
   focused: false,
   focusVisible: false,
 }) as FocusState;
 
 /**
- * Builds a soft-glow focus indicator: a translucent `box-shadow` halo in the
- * ring color, instead of a hard outline.
- *
- * This replaces the earlier outset `outline` ring. Every control — bordered or
- * not — gets a single, calm focus glow (WCAG 2.1 Focus Visible, 2.4.7, AA)
- * rather than a heavy line floating outside the box. The glow is painted
- * outside the layout box, so it adds no layout shift, and it deliberately does
- * NOT recolor the resting border.
- *
- * Platform split: the glow is web-only. On native the `box-shadow`/`outline`
- * props are left unset and the OS focus affordance applies — matching the
- * previous outline behavior, which was inert on native too.
- *
- * Clipping: controls nested in an `overflow: hidden` ancestor would clip an
- * outset halo, so they pass a negative `offset` to draw the glow `inset`.
- *
- * This is the explicit inline-style escape hatch for caller-owned local style
- * sheets. Library controls use {@link useFocusRing}; its CSS marker is the
- * canonical web path and therefore also works before hydration.
- */
-export function focusRingStyleFor(options: FocusRingOptions): ViewStyle {
-  const {
-    color = DEFAULT_FOCUS_RING_COLOR,
-    width = DEFAULT_FOCUS_RING_WIDTH,
-    offset = 2,
-    alpha = DEFAULT_FOCUS_RING_ALPHA,
-  } = options;
-
-  // Native keeps the OS focus affordance (as the old outline ring did — the
-  // web-only shadow/outline props were inert there).
-  if (Platform.OS !== "web") return {};
-
-  const glow = focusRingColorFor(color, alpha);
-  const inset = offset < 0 ? "inset " : "";
-
-  return {
-    // Suppress the browser's default focus outline so the glow stands alone.
-    outlineStyle: "none",
-    boxShadow: `${inset}0 0 0 ${width}px ${glow}`,
-  } as unknown as ViewStyle;
-}
-
-/**
  * Marks a visible control box for the DOM backend's CSS focus rule and tracks
  * actual focus and visible-focus modality independently. The state remains for
- * non-painting behavior such as active borders and keyboard tooltips. Native
- * behavior is unchanged and keeps the operating-system focus affordance.
+ * non-painting behavior such as active borders and keyboard tooltips.
+ *
+ * Native has no CSS, so there the hook draws the mark itself: while the ring
+ * is on and the control has focus, `focusRingVariables` holds an outline of
+ * the ring `width` (4px by default) in the theme's `focusOutline` color (else
+ * the glow color), outside the box, or inside it for a negative `offset`.
+ * Library controls get it with no change. The hook learns of focus from the
+ * `onFocus` and `onBlur` that the control spreads. React Native 0.85 sends
+ * those on iOS only from text inputs, so an iOS pressable keeps the system
+ * focus ring of Full Keyboard Access.
  *
  * The markers come in two spellings. Spread `focusRingProps` /
  * `focusTargetProps` on the library's primitives (`View`, `Pressable`,
@@ -209,17 +174,32 @@ export function useFocusRing(options: FocusRingOptions = {}) {
   const { width, offset, alpha, target = "self" } = options;
   const indicator = options.indicator ?? theme.focusIndicator;
   const ringEnabled = indicator === "ring";
-  const focusRingVariables = useMemo<FocusRingVariables>(() => {
-    if (!ringEnabled || Platform.OS !== "web") return EMPTY_RING_VARIABLES;
-    return focusRingCssVariablesFor(color, width, alpha) as FocusRingVariables;
-  }, [ringEnabled, color, width, alpha]);
-  const focusRingStyle = useMemo<ViewStyle>(
-    () =>
-      ringEnabled
-        ? focusRingStyleFor({ color, width, offset, alpha })
-        : EMPTY_RING_STYLE,
-    [ringEnabled, color, width, offset, alpha],
+  const glowColor = focusRingColorFor(color, alpha);
+  // The native outline takes a control's own `color`, as the web glow does,
+  // else the theme's `focusOutline`, else the glow color.
+  const outlineColor =
+    options.color === undefined && theme.focusOutline !== undefined
+      ? theme.focusOutline
+      : glowColor;
+  // The mark of the platform, built once. On native the focused
+  // `focusRingVariables` is this same outline.
+  const focusMark = useMemo(
+    () => focusMarkStyleFor({ glowColor, outlineColor, width, offset }),
+    [glowColor, outlineColor, width, offset],
   );
+  // The web stylesheet paints the glow from these values, so focus does not
+  // change them.
+  const webVariables = useMemo(
+    () => focusRingCssVariablesFor(color, width, alpha) as FocusRingVariables,
+    [color, width, alpha],
+  );
+  const nativeVariables = focusState.focused ? focusMark : EMPTY_RING_VARIABLES;
+  const focusRingVariables =
+    Platform.OS === "web" ? webVariables : nativeVariables;
+  const focusRingStyle = useMemo<ViewStyle>(() => {
+    if (!ringEnabled) return EMPTY_RING_STYLE;
+    return focusMark;
+  }, [ringEnabled, focusMark]);
   const focusRingProps = useMemo<FocusRingHostProps>(
     () =>
       Platform.OS === "web"
@@ -303,6 +283,7 @@ export function useFocusRing(options: FocusRingOptions = {}) {
     focusRingVariables: ringEnabled ? focusRingVariables : null,
     // Hydrated compatibility path for existing custom controls. Library
     // controls use the marker above so their focus glow also survives SSR.
+    // On native it is the focus outline, which the caller applies on focus.
     focusRingStyle,
     // The resolved mode. `none` means no focus-only styling of any kind.
     indicator,
@@ -314,14 +295,4 @@ export function useFocusRing(options: FocusRingOptions = {}) {
     onBlur: clearFocus,
     onFocus,
   };
-}
-
-function webFocusTarget(event?: FocusEventLike): WebFocusTarget | null {
-  if (Platform.OS !== "web") return null;
-  const target = event?.currentTarget as Partial<WebFocusTarget> | undefined;
-  return typeof target?.addEventListener === "function" &&
-    typeof target.matches === "function" &&
-    typeof target.removeEventListener === "function"
-    ? (target as WebFocusTarget)
-    : null;
 }

@@ -3,7 +3,7 @@
 - **Severity:** Low. **Likelihood:** Common. **Effort:** Small. **Confidence:** Medium. **Harder later:** No.
 - **Kind:** Outside the scope.
 - **Added:** 2026-12-13, from branch `calummoore/native-sheets-reachable`, review round 1, outside the scope.
-- **Location:** `src/dropdown/ComboboxMultiSelect.tsx:201-205` (`accessibilityLabel` and `aria-labelledby` of the search `TextField`); `src/dropdown/comboboxMultiSelectTypes.ts:17-22` (the doc of `accessibilityLabel`, which states the caller's duty); `src/dropdown/comboboxes.md` (the paragraph on `accessibilityLabel`); `src/input/Input.tsx:139-143` and `src/switch/Switch.tsx:39`, `:127` (the same naming).
+- **Location:** `src/dropdown/ComboboxMultiSelect.tsx:202-206` (`accessibilityLabel` and `aria-labelledby` of the search `TextField`); `src/dropdown/comboboxMultiSelectTypes.ts:17-22` (the doc of `accessibilityLabel`, which states the caller's duty); `src/dropdown/comboboxes.md` (the paragraph on `accessibilityLabel`); `src/input/Input.tsx:139-143` and `src/switch/Switch.tsx:39`, `:129` (the same naming).
 - **Reason:** The naming is older than the branch that found it, and that branch changed only the structure of the box.
 
 - **Background:** `ComboboxMultiSelect` names its search input from the visible `label` through `aria-labelledby`, unless the caller passes `accessibilityLabel`. React Native honours `aria-labelledby` on Android only (`node_modules/react-native/Libraries/Components/TextInput/TextInput.js:727-730`, `:770`). `comboboxMultiSelectTypes.ts:17-22` and `src/dropdown/comboboxes.md` tell callers to pass `accessibilityLabel` where it is not honoured, such as iOS. `Input` names its field the same way, and `Switch` accepts `aria-labelledby` alone as its name. `docs/protocol/shared-ui-overlays.md:41-43` requires the field label in selector names, so that repeated selectors stay distinguishable.
@@ -17,7 +17,7 @@
   - **C.** Give the native fields one shared rule: a helper that `ComboboxMultiSelect`, `Input`, and `Switch` use to name a field from its visible label on iOS. Cost: three components and their tests change. Effort: Medium.
 - **Left out:** dropping `aria-labelledby`: it names the input from the visible label on web and Android.
 - **Wider fix:** C. It removes the case for each labelled native field, not only this one.
-- **Previous examples:** `src/input/Input.tsx:139-143` and `src/switch/Switch.tsx:127` name their fields through `aria-labelledby` in the same way.
+- **Previous examples:** `src/input/Input.tsx:139-143` and `src/switch/Switch.tsx:129` name their fields through `aria-labelledby` in the same way.
 - **Related:** `plans/follow-ups/translucent-option-mark-color-on-active-row.md` also edits `src/dropdown/comboboxMultiSelectTypes.ts` and `src/dropdown/comboboxes.md`. The causes differ, but the two changes can conflict in those files.
 - **Recommendation:** C. One rule names every labelled native field. A is the smaller fix for this control alone.
 - **Action:** fix after merge, apply C, because the naming is older than the branch, and the rule reaches components outside its diff.

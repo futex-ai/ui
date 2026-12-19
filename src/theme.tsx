@@ -122,6 +122,18 @@ export type SharedUiTheme = {
    */
   focusIndicator: FocusIndicator;
   /**
+   * Color of the native focus mark. On iOS and Android, `useFocusRing` marks
+   * a focused control with a 4px outline, because native has no CSS to paint
+   * the web glow. Optional: unset, the outline takes the glow color, which is
+   * `colors.primary` at the glow alpha. The alpha applies only to a `#rgb` or
+   * `#rrggbb` color; any other color keeps its own opacity. The glow color
+   * measures below 3:1 against the standard surfaces of every preset, so set
+   * the key when the app needs a focus indicator of 3:1 (WCAG 2.1 — 1.4.11,
+   * AA). A control's own `color` option still wins, and its `alpha` option
+   * does not change this color. The web glow does not use it.
+   */
+  focusOutline?: string;
+  /**
    * Which side of the light/dark divide this theme's palette sits on. Almost
    * no component should branch on it — colors flow through tokens — but the
    * few physical-metaphor sites (the white skeleton sheen, the switch knob's
@@ -137,6 +149,7 @@ export type SharedUiThemeOverrides = {
   fonts?: Partial<SharedUiFonts>;
   radii?: Partial<SharedUiRadii>;
   focusIndicator?: FocusIndicator;
+  focusOutline?: string;
   scheme?: SharedUiScheme;
 };
 
@@ -194,6 +207,7 @@ export function createSharedUiTheme(
 ): SharedUiTheme {
   const colors = { ...base.colors, ...overrides.colors };
   const scheme = overrides.scheme ?? base.scheme;
+  const focusOutline = overrides.focusOutline ?? base.focusOutline;
   return {
     colors,
     charts: resolveChartColors(
@@ -204,6 +218,8 @@ export function createSharedUiTheme(
     fonts: { ...base.fonts, ...overrides.fonts },
     radii: { ...base.radii, ...overrides.radii },
     focusIndicator: overrides.focusIndicator ?? base.focusIndicator,
+    // Unset, the key stays out, so the theme keeps the shape of the presets.
+    ...(focusOutline === undefined ? null : { focusOutline }),
     scheme,
   };
 }

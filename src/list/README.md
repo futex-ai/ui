@@ -136,8 +136,10 @@ target matches the browser's `:focus-visible` pseudo-class. A pointer click give
 row or title button real focus for activation and other behavior, but does not
 paint the keyboard-style ring. Changing to keyboard input while that same
 element remains focused makes the ring visible. Moving focus with the pointer
-hides the old ring and does not paint one on the new pointer target. Native
-keeps its platform focus behavior.
+hides the old ring and does not paint one on the new pointer target. On
+native a focused press target shows the
+[native focus outline](../../docs/focus-indicators.md#native-focus-outline)
+instead.
 
 `focusIndicator` is an explicit visual customization, not a workaround for
 ordinary pointer interaction. Pointer clicks already suppress the custom ring

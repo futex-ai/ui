@@ -95,7 +95,8 @@ Required behavior:
   `focusIndicator="outline"` restores the default outline and
   `focusIndicator="none"` removes it. Disabling a focused button must still
   clear tracked interaction state so re-enabling it cannot restore stale
-  non-painting focus state. Native keeps its platform focus behavior.
+  non-painting focus state. On native a focused button shows the
+  [native focus outline](shared-ui-theming.md#native-focus-outline).
 - Use shared theme tokens for fills, borders, label colors, disabled opacity,
   fonts, and radii, and size with the shared control-size scale.
 

@@ -22,7 +22,7 @@
   - The fill and the radius make the anchor a box under the definition above.
   - A headless Chrome render of Collab put the fill of the anchor "every workspace" at y 1137 to 1154. Its underline runs from y 1153 to 1155, so the underline sits on the bottom edge of the fill.
   - The rules do not say whether a text underline is a strip, or whether 2px is thick.
-  - Native draws a tint only, and the active anchor adds a plain underline and no ring, `src/rich-text/nativeRichTextStyles.ts:106-112`.
+  - Native draws a tint only, and the active anchor adds a plain underline and no ring, `src/rich-text/nativeRichTextStyles.ts:113-119`.
   - The browser tests check the text of the anchors, not their look. The story snapshot sweep pins a screenshot of each collaboration story.
 - **Problem:** The anchor draws a 2px amber line on the bottom edge of a tinted, rounded fill. A strict reading of the new rule bans it, but a reading of the underline as typography allows it.
 - **Impact if no action:** Each review of the rich-text code or of Collab can raise the same question again. The native styles of the same protocol table have no settled target.

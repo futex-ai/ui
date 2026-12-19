@@ -131,6 +131,7 @@ export function ComboboxMultiSelect({
       <View ref={anchorRef} style={styles.wrap}>
         <ComboboxMultiSelectBox
           {...focus.focusRingProps}
+          contentStyle={styles.controlContent}
           onEscape={open ? closeResults : undefined}
           onPress={() => {
             inputRef.current?.focus();

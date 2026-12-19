@@ -112,6 +112,10 @@ export function NativeRichTextEditorSurface({
   testID,
   theme,
 }: NativeRichTextEditorSurfaceProps) {
+  // The frame paints the border and the focus outline but does not clip: on
+  // iOS, an outline on a view that clips makes React Native move the view's
+  // children into a new container, and the focused block then loses its
+  // keyboard. The inner `frameBody` clips the content instead.
   const frameStyle = [
     styles.frame,
     { maxHeight, minHeight },
@@ -137,81 +141,86 @@ export function NativeRichTextEditorSurface({
     <View style={styles.field} testID={testIDs.field}>
       {label === undefined ? null : <Label>{label}</Label>}
       <View style={frameStyle}>
-        <ScrollView
-          contentContainerStyle={styles.editorBody}
-          keyboardShouldPersistTaps="always"
-          nestedScrollEnabled
-          showsVerticalScrollIndicator={false}
-        >
-          {document.map((block, index) => (
-            <NativeRichTextBlock
-              accessibilityLabel={`${label ?? "Rich text editor"}, ${nativeBlockKind(block)}, block ${index + 1} of ${document.length}`}
-              active={activeBlock === index}
-              block={block}
-              decoration={
-                annotations
-                  ? {
-                      annotations: annotations[index],
-                      onSelectCommentThread,
-                      palette: collaboratorPalette,
-                      theme,
-                    }
-                  : null
-              }
-              index={index}
-              inputAccessoryViewID={nativeRichTextAccessoryID(
-                accessoryId,
-                index,
-              )}
-              inputRef={(input) => onInputRef(index, input)}
-              key={index}
-              listNumber={numberedListPosition(document, index)}
-              onBlur={onBlur}
-              onChangeText={onChangeText}
-              onFocus={onFocus}
-              onKeyPress={onKeyPress}
-              onPressDivider={(divider) => {
-                const targetBlock = Math.min(divider + 1, document.length - 1);
-                onRequestFocus({
-                  block: targetBlock,
-                  selection: { end: 0, start: 0 },
-                });
-              }}
-              onSelectionChange={onSelectionChange}
-              onSubmitEditing={onSubmitEditing}
-              onToggleCheck={onToggleCheck}
-              placeholder={
-                document.length === 1 && index === 0 ? placeholder : undefined
-              }
-              readOnly={readOnly}
-              styles={styles}
-              testID={testIDs.blocks[index]}
-              theme={theme}
-            />
-          ))}
-        </ScrollView>
-        {readOnly
-          ? null
-          : toolbarTargets.map((target) => (
-              <NativeRichTextToolbar
-                activeMarks={activeMarks}
-                blockType={activeType}
-                canRedo={canRedo}
-                canUndo={canUndo}
-                inputAccessoryViewID={target.id}
-                key={target.id}
-                onInsertBlock={onInsertBlock}
-                onInsertDivider={onInsertDivider}
-                onRedo={onRedo}
-                onToggleMark={onToggleMark}
-                onTurnInto={onTurnInto}
-                onUndo={onUndo}
+        <View style={styles.frameBody}>
+          <ScrollView
+            contentContainerStyle={styles.editorBody}
+            keyboardShouldPersistTaps="always"
+            nestedScrollEnabled
+            showsVerticalScrollIndicator={false}
+          >
+            {document.map((block, index) => (
+              <NativeRichTextBlock
+                accessibilityLabel={`${label ?? "Rich text editor"}, ${nativeBlockKind(block)}, block ${index + 1} of ${document.length}`}
+                active={activeBlock === index}
+                block={block}
+                decoration={
+                  annotations
+                    ? {
+                        annotations: annotations[index],
+                        onSelectCommentThread,
+                        palette: collaboratorPalette,
+                        theme,
+                      }
+                    : null
+                }
+                index={index}
+                inputAccessoryViewID={nativeRichTextAccessoryID(
+                  accessoryId,
+                  index,
+                )}
+                inputRef={(input) => onInputRef(index, input)}
+                key={index}
+                listNumber={numberedListPosition(document, index)}
+                onBlur={onBlur}
+                onChangeText={onChangeText}
+                onFocus={onFocus}
+                onKeyPress={onKeyPress}
+                onPressDivider={(divider) => {
+                  const targetBlock = Math.min(
+                    divider + 1,
+                    document.length - 1,
+                  );
+                  onRequestFocus({
+                    block: targetBlock,
+                    selection: { end: 0, start: 0 },
+                  });
+                }}
+                onSelectionChange={onSelectionChange}
+                onSubmitEditing={onSubmitEditing}
+                onToggleCheck={onToggleCheck}
+                placeholder={
+                  document.length === 1 && index === 0 ? placeholder : undefined
+                }
+                readOnly={readOnly}
                 styles={styles}
-                testID={testID}
+                testID={testIDs.blocks[index]}
                 theme={theme}
-                visible={target.visible}
               />
             ))}
+          </ScrollView>
+          {readOnly
+            ? null
+            : toolbarTargets.map((target) => (
+                <NativeRichTextToolbar
+                  activeMarks={activeMarks}
+                  blockType={activeType}
+                  canRedo={canRedo}
+                  canUndo={canUndo}
+                  inputAccessoryViewID={target.id}
+                  key={target.id}
+                  onInsertBlock={onInsertBlock}
+                  onInsertDivider={onInsertDivider}
+                  onRedo={onRedo}
+                  onToggleMark={onToggleMark}
+                  onTurnInto={onTurnInto}
+                  onUndo={onUndo}
+                  styles={styles}
+                  testID={testID}
+                  theme={theme}
+                  visible={target.visible}
+                />
+              ))}
+        </View>
       </View>
     </View>
   );

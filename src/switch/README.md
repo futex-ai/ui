@@ -58,8 +58,11 @@ also dims the visual track and reports the disabled accessibility state.
   the responder — leaving the key looking dead.
 - **Focus visible.** On web, the focusable switch marks its child track as the
   painted box, so `domBackendCss` draws the keyboard glow there; an opt-out
-  moves the browser outline to the same track (WCAG 2.4.7). Native keeps its
-  platform affordance.
+  moves the browser outline to the same track (WCAG 2.4.7). On native the
+  track of a focused switch shows the
+  [native focus outline](../../docs/focus-indicators.md#native-focus-outline).
+  On iOS a switch reports no focus, so the system focus ring of Full Keyboard
+  Access shows there.
 - **Contrast.** The off-track and the knob resting on it carry a
   `controlBorder`-tinted edge so the resting boundary and the knob position cue
   stay perceivable (WCAG 1.4.11 Non-text Contrast, 1.4.1 Use of Color). The

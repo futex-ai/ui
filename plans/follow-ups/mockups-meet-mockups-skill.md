@@ -38,7 +38,7 @@
     6. Collab phone: the presence row shows the viewer "CM" at `:407`. The desktop row at `:463` and `src/rich-text/RichTextPresenceBar.tsx:20-24` and `:57-66` leave the viewer out.
   - Main differences between Editor and the product:
     - The phone toolbar has 8 buttons at `:268-275`. The native toolbar has 18 buttons and 3 dividers, `src/rich-text/NativeRichTextToolbar.tsx:114-261`.
-    - The phone editor is full-bleed at `:86-90` and `:245`. The native editor has a bordered frame, `src/rich-text/NativeRichTextEditorSurface.tsx:137-139`.
+    - The phone editor is full-bleed at `:86-90` and `:245`. The native editor has a bordered frame, `src/rich-text/NativeRichTextEditorSurface.tsx:141-143`.
     - The label "NOTES" is uppercase at 12px, `:91-96` and `:246`. The product label is 14px in sentence case, `src/typography/typographyStyles.ts:110-116`.
     - The title sits outside the document at `:97-102`. The product draws the title as a heading 1 block.
     - Body text is 16/24 and the heading 21/28 at `:103-113`. The product uses 15/22 and 24/30, `src/typography/typographyStyles.ts:102-106` and `:70-74`.
@@ -47,8 +47,8 @@
     - The desktop editor has 28/32px padding at `:205-210`. Web uses 10/12px, `src/rich-text/richTextStyles.ts:15-27`.
     - No screen shows the slash menu or a dark variant.
   - Main differences between Collab and the product, besides defects 4 to 6:
-    - The phone anchor has an amber underline and an active ring at `:71-81`. Native draws a tint only, and the active anchor adds a plain underline, `src/rich-text/nativeRichTextStyles.ts:106-112`.
-    - The phone deletion has a 2px rose strike at `:66-69`. Native draws a muted strike in the text colour, `src/rich-text/nativeRichTextStyles.ts:113-116`.
+    - The phone anchor has an amber underline and an active ring at `:71-81`. Native draws a tint only, and the active anchor adds a plain underline, `src/rich-text/nativeRichTextStyles.ts:113-119`.
+    - The phone deletion has a 2px rose strike at `:66-69`. Native draws a muted strike in the text colour, `src/rich-text/nativeRichTextStyles.ts:120-123`.
     - The phone rail is a bottom sheet at `:316-329`. The protocol asks for a stacked list on a phone, `docs/protocol/rich-text-collaboration.md:151-153`.
     - The card buttons are text only. The product buttons have icons, `src/rich-text/RichTextCollabCard.tsx:110-160`.
     - Each thread has one comment. The story thread also has a reply by the viewer, `src/stories/richTextCollab.stories.tsx:66-85`.
@@ -91,7 +91,7 @@
   - `plans/follow-ups/comment-anchor-underline-edge-rule.md`: the Collab comment anchor. A change to the anchor waits for its answer.
   - `plans/follow-ups/noaccentbar-comments-call-mockups-references.md`: two test comments that still call the files design references. The same test holds the allowlist path that a port changes.
   - `plans/follow-ups/clip-selection-ring-never-drawn.md`: the same screen. That item decides the clip selection ring, which this item compares at `docs/mockups/video-editor.html:497-501`. Its option A leaves the ring of the mockup to the mockup work here.
-  - `plans/follow-ups/native-collab-marks-depart-from-protocol.md`: the same code. This item compares the Collab anchor and deletion with the native styles at `src/rich-text/nativeRichTextStyles.ts:106-116`. Option B of that item changes those styles, so it changes what this item compares.
+  - `plans/follow-ups/native-collab-marks-depart-from-protocol.md`: the same code. This item compares the Collab anchor and deletion with the native styles at `src/rich-text/nativeRichTextStyles.ts:113-123`. Option B of that item changes those styles, so it changes what this item compares.
   - `plans/follow-ups/transport-scrubber-shrinks-to-knob.md`: the same screen. This item compares the Video transport with the product. The fix of that item changes the transport row, and the mockup draws the seek bar with `flex: 1`, at `docs/mockups/video-editor.html:268-269`.
   - `plans/follow-ups/delete-completed-plans.md`: work that changes this item. That task deletes the completed plans that this item names as evidence: `plans/rich-text-editor-component.md`, `plans/rich-text-collaboration-visuals.md`, and `plans/video-editor-components.md`. It replaces each name here with a permalink.
   - `plans/follow-ups/video-editor-design-spec-stale.md`: the same code. Options C and D of that item replace the "Design spec" links at `src/timeline/README.md:211` and `src/video-editor/README.md:191`. They sit directly above the "Mockup" links that options D and E here change. Whichever item goes second keeps the change of the other.

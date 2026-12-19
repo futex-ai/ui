@@ -82,7 +82,9 @@ export function Switch({
   // Draw the focus ring just outside the track so its contrast is measured
   // against the page surface, not the track fill. The Pressable padding leaves
   // clearance and sets no `overflow: hidden`, so the outset ring is not clipped
-  // and stays ≥3:1 in both the off (light) and on (primary) states (2.4.7 AA).
+  // in the off (light) or the on (primary) state (2.4.7 AA). The default ring
+  // is the soft glow, below 3:1 against the page surface; on native a theme
+  // that needs 3:1 sets `focusOutline`.
   const focus = useFocusRing({
     indicator: focusIndicator,
     target: "parent",

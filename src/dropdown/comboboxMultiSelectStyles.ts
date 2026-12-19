@@ -81,22 +81,30 @@ export function createComboboxMultiSelectStyles(
       lineHeight: sizing.chipLineHeight,
       minWidth: 0,
     },
+    // The painted box. Its focus mark and its invalid ring go on this view,
+    // which does not clip.
     control: {
-      alignItems: "center",
       backgroundColor: theme.colors.surface,
       borderColor: theme.colors.controlBorder,
       borderRadius,
       borderWidth: 1,
+      height: singleLine ? inputSize.boxHeight : undefined,
+      minHeight: inputSize.boxHeight,
+    },
+    controlActive: { borderColor: theme.colors.primary },
+    // The chips and the field, and the single-line clip: an inner view on
+    // native, merged under `control` on web.
+    controlContent: {
+      alignItems: "center",
+      // The inner edge of the 1px border. On web the radius of `control` wins.
+      borderRadius: Math.max(0, borderRadius - 1),
       flexDirection: "row",
       flexWrap: singleLine ? "nowrap" : "wrap",
       gap: singleLine ? 3 : sizing.gap,
-      height: singleLine ? inputSize.boxHeight : undefined,
-      minHeight: inputSize.boxHeight,
       overflow: singleLine ? "hidden" : "visible",
       paddingHorizontal: singleLine ? 6 : sizing.controlPaddingHorizontal,
       paddingVertical: sizing.controlPaddingVertical,
     },
-    controlActive: { borderColor: theme.colors.primary },
     // Rose border + soft ring for the invalid state (matches DropdownSelector).
     controlInvalid: {
       borderColor: theme.colors.rose,

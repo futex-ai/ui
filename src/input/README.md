@@ -232,7 +232,11 @@ See the [variants guide](variants.md#seamless-invisible-variant).
   border while focused — an explicit `active` still applies — for a field
   embedded in a surface that shows focus itself, which then owns the
   indicator. The clear and suffix buttons keep the browser outline in every
-  mode. Native keeps its platform affordance.
+  mode. On native, in the default `ring` mode, a focused frame shows the
+  [native focus outline](../../docs/focus-indicators.md#native-focus-outline),
+  inside the frame when `focusRingInset` is set. A frame whose `style` clips
+  keeps the outline on the frame and clips its content with an inner view. The
+  `outline` and `none` modes draw no outline on native.
 
 ## Theming
 

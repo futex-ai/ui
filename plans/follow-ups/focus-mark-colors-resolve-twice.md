@@ -1,0 +1,46 @@
+# Focus mark colors resolve in two places
+
+- **Severity:** Low. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-16, from the branch `calummoore/native-focus-glow`, review finding 11: the wider fix that the agent split off the fix of the finding.
+- **Location:** `src/focusRing.ts:173-202` (the colors and the two outputs of `useFocusRing`), `src/focusRingStyle.ts:55-105` (`focusMarkStyleFor` and `focusRingStyleFor`), `src/focusRingCss.ts:37-56` (`focusRingColorFor` and `focusRingCssVariablesFor`), `tests/unit/theme.test.ts:68-76` and `:192-197` (source-text checks of the hook).
+- **Reason:** The fix reaches `src/focusRingCss.ts`, which the branch that found the problem did not change, and every mark that a user sees is already right.
+
+- **Terms:**
+  - **`useFocusRing`:** the hook in `src/focusRing.ts` that tracks the focus of a control and returns its focus mark in two outputs, `focusRingVariables` and `focusRingStyle`.
+  - **`focusRingStyleFor`:** the public function in `src/focusRingStyle.ts` that returns the focus mark as an inline style, for a caller that applies it while its control has focus. It reads no theme.
+  - **`focusMarkStyleFor`:** the internal builder in `src/focusRingStyle.ts` that returns the mark of the current platform: the web glow, a `box-shadow`, or the native outline of iOS and Android.
+  - **`focusRingCssVariablesFor`:** the public function in `src/focusRingCss.ts` that turns a color, a width, and an alpha into the two CSS variables of the web glow. `src/index.ts` exports it through `src/focusRing.ts`, and `README.md:151-152` lists it.
+- **Background:**
+  - On web, `focusRingVariables` holds the CSS variables that the library stylesheet paints the glow from, and `focusRingStyle` holds an inline glow for older callers.
+  - On iOS and Android, `useFocusRing` builds the outline once with `focusMarkStyleFor`. It returns that one object as `focusRingStyle`, and as `focusRingVariables` while the control has focus.
+  - `focusRingStyleFor` builds its own mark with `focusMarkStyleFor`.
+  - Other callers pass a raw color to `focusRingCssVariablesFor`: `src/themeRoot.web.tsx:29`, `tests/unit/focusRingCss.test.ts:131` and `:148`, and the example in `docs/focus-indicators.md:206-218`.
+- **Problem:**
+  - Two places choose the colors of the mark. The hook picks the outline color at `src/focusRing.ts:177-183`: a control's own `color`, else the theme's `focusOutline`, else the glow color. `focusRingStyleFor` passes its glow color as the outline color at `src/focusRingStyle.ts:96-105`.
+  - The web glow color is composed twice: `focusRingColorFor` in the hook composes it at `src/focusRing.ts:177`, and `focusRingCssVariablesFor` composes it again at `src/focusRingCss.ts:53`.
+- **Impact if no action:** A later change of the color rule, such as a stronger default outline, must change two places, and the two can drift. The second composition costs little.
+- **Root question:** How can the hook and `focusRingStyleFor` take the colors and the geometry of the focus mark from one rule?
+- **Options:**
+  - **A.** Add one resolution step beside `focusMarkStyleFor` in `src/focusRingStyle.ts`. It takes the color options, the theme's `focusOutline` when the caller has a theme, and the geometry, and it returns the glow color, the outline color, the width, and the offset. The hook and `focusRingStyleFor` call it.
+    - Keep the public `focusRingCssVariablesFor(color, width, alpha)` as it is. Add an internal builder in `src/focusRingCss.ts` that takes the resolved glow color, and let `focusRingCssVariablesFor` and the hook both use it.
+    - Keep the native mark on `focusMarkStyleFor`, as the hook builds it now. A step that calls `focusRingOutlineFor` directly brings back a second builder.
+    - Keep the text `theme.colors.primary` and the line `if (!ringEnabled) return EMPTY_RING_STYLE;` in the hook, or update the source-text checks at `tests/unit/theme.test.ts:68-76` and `:192-197` without loosening them.
+    - Cost: one more internal function. No public signature changes. Effort: Small.
+  - **B.** Give the style builders separate platform files, `src/focusRingStyle.ts` and `src/focusRingStyle.web.ts`, and let each build both outputs for its platform. The repository already resolves `.web` files, through `moduleSuffixes` in `tsconfig.web.json` and the `.web.js` files in `dist`. Cost: a new pair of files, and the color rule then lives in two files. Effort: Medium.
+  - **C.** Remove `focusRingStyle` from the hook in a breaking release, marked `feat(focus-ring)!:`, and move the native rich text editor, its only library caller, to `focusRingVariables`. Cost: it deletes the inline glow that `docs/focus-indicators.md` keeps for hydrated custom controls, so the user must approve it, and custom controls outside Firna lose their inline glow. Effort: Medium.
+- **Left out:**
+  - A cache in `focusRingOutlineFor` that returns one object for equal inputs: the two color rules stay and can still drift.
+  - Removal of `focusRingVariables`: the request of 2026-12-15 from the Bookfolio app, `futex-ai/accounting`, asked that every Firna control that spreads `focusRingVariables` get the native outline with no other change, so that output stays.
+  - A `focusRingCssVariablesFor` that takes the resolved glow color: it breaks the public callers above, a breaking change marked `!`, and the internal builder of A gives the same result.
+- **Wider fix:** A. One rule then serves both outputs of the hook and `focusRingStyleFor`.
+- **Previous examples:** Commit `27db857` made the `focusRingStyle` of a drag-select target a stable empty style, because a consumer that applied both outputs got a second glow.
+- **Related:**
+  - `plans/follow-ups/native-outline-can-move-focused-fields.md`: its task gives the native `focusRingVariables` a transparent outline at rest. A derives the resting and the focused forms from the same resolved values.
+  - `plans/follow-ups/native-outline-lights-the-ancestor-row.md`: its option B adds a native event filter to `src/focusRing.ts`, which has 298 lines. The TypeScript rules cap a file at 300 lines, so keep the resolution step of A in `src/focusRingStyle.ts`.
+  - `plans/follow-ups/focus-alpha-skips-non-hex-colors.md`: its options B and C change `focusRingColorFor` (`src/focusRingCss.ts:37-44`). Both compositions of the glow color call that function, and the step of A calls it too, so make both changes in one pass when both go ahead.
+  - `plans/follow-ups/web-focus-glow-below-three-to-one.md`: its option B raises the default alpha at `src/focusRingCss.ts:8`, which both compositions apply.
+  - `plans/follow-ups/rnw-focus-glow-drops-resting-shadow.md`: its option B writes the base shadow into the web `focusRingVariables`, which A builds in a new way at `src/focusRing.ts:190-198`.
+  - `plans/follow-ups/drag-select-targets-skip-native-outline.md`: option C here removes the hook's `focusRingStyle`, and option A there hands out the hook's native outline in the target's `focusRingStyle`. Both items cite commit `27db857`.
+- **Recommendation:** A. It removes both duplicates and keeps the two public outputs and the public signature of `focusRingCssVariablesFor`.
+- **Action:** fix after merge, apply A, because the step reaches `src/focusRingCss.ts`, outside the branch that found the problem, and the marks render correctly today.
