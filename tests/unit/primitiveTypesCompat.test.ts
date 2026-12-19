@@ -109,6 +109,19 @@ takesOnPress(rnOnPress);
 takesOnContentSize(rnOnContentSize);
 `;
 
+/**
+ * A dropdown row slot keeps the call form of the releases before its state
+ * gained \`inverted\`: a caller may call a slot function with the color alone,
+ * and a function written for the color alone still fits the slot.
+ */
+const SLOT_PROBE = `import type { DropdownRowSlot } from "../../src/dropdown/DropdownList";
+
+declare const slotFunction: Extract<DropdownRowSlot, (state: never) => unknown>;
+slotFunction({ color: "#000000" });
+export const colorOnlySlot: DropdownRowSlot = ({ color }: { color: string }) =>
+  color;
+`;
+
 const PROBE_TSCONFIG = {
   compilerOptions: {
     jsx: "react-jsx",
@@ -125,6 +138,29 @@ const PROBE_TSCONFIG = {
   include: ["probe.ts"],
 };
 
+/** Compiles `source` as the probe and returns the compiler output, or null. */
+function probeErrors(source: string): string | null {
+  rmSync(probeRoot, { force: true, recursive: true });
+  mkdirSync(probeRoot, { recursive: true });
+  try {
+    writeFileSync(join(probeRoot, "probe.ts"), source);
+    writeFileSync(
+      join(probeRoot, "tsconfig.json"),
+      JSON.stringify(PROBE_TSCONFIG),
+    );
+    execFileSync(process.execPath, [tsc, "--project", probeRoot], {
+      encoding: "utf8",
+      stdio: "pipe",
+    });
+    return null;
+  } catch (error) {
+    const result = error as { stdout?: string; stderr?: string };
+    return `${result.stdout ?? ""}${result.stderr ?? ""}`;
+  } finally {
+    rmSync(probeRoot, { force: true, recursive: true });
+  }
+}
+
 test("the vendored types stay assignable from react-native's", () => {
   if (!existsSync(join(repoRoot, "node_modules", "react-native"))) {
     // The compat contract is about native consumers; without React Native's
@@ -132,31 +168,15 @@ test("the vendored types stay assignable from react-native's", () => {
     console.log("skipped: react-native is not installed");
     return;
   }
-  rmSync(probeRoot, { force: true, recursive: true });
-  mkdirSync(probeRoot, { recursive: true });
-  try {
-    writeFileSync(join(probeRoot, "probe.ts"), PROBE);
-    writeFileSync(
-      join(probeRoot, "tsconfig.json"),
-      JSON.stringify(PROBE_TSCONFIG),
-    );
-    let output = "";
-    let failed = false;
-    try {
-      execFileSync(process.execPath, [tsc, "--project", probeRoot], {
-        encoding: "utf8",
-        stdio: "pipe",
-      });
-    } catch (error) {
-      failed = true;
-      const result = error as { stdout?: string; stderr?: string };
-      output = `${result.stdout ?? ""}${result.stderr ?? ""}`;
-    }
-    assert.ok(
-      !failed,
-      `A vendored type diverged from react-native's. Widen ours — never narrow a union or drop a member React Native declares:\n${output}`,
-    );
-  } finally {
-    rmSync(probeRoot, { force: true, recursive: true });
-  }
+  const output = probeErrors(PROBE);
+  assert.equal(
+    output,
+    null,
+    `A vendored type diverged from react-native's. Widen ours — never narrow a union or drop a member React Native declares:\n${output}`,
+  );
+});
+
+test("a dropdown row slot still takes a call with the color alone", () => {
+  const output = probeErrors(SLOT_PROBE);
+  assert.equal(output, null, `A row slot call form broke:\n${output}`);
 });

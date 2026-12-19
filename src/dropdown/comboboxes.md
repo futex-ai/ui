@@ -32,6 +32,13 @@ import { ComboboxMultiSelect } from "@firna/ui/dropdown";
 />;
 ```
 
+Each option row starts with a round mark. The mark shows the option's `mark`
+text, or else the first letter of its `label`, in `onSolid` on the option's
+`color`, or on `primary` when the option has no `color`. On the active row of
+the default `solid` highlight, the row fill is `primary` too, so the mark
+swaps its colors: an `onSolid` circle with the letter in the option's `color`,
+or in `primaryDeep`.
+
 Pass `size="sm" | "md" | "lg"` to align the control with the shared input size
 scale. The chip field has no dense design, so `size="xs"` draws the `sm` chips
 and box. Each removal action there still has a 24 by 24px target. The target

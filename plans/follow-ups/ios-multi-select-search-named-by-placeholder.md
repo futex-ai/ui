@@ -18,5 +18,6 @@
 - **Left out:** dropping `aria-labelledby`: it names the input from the visible label on web and Android.
 - **Wider fix:** C. It removes the case for each labelled native field, not only this one.
 - **Previous examples:** `src/input/Input.tsx:139-143` and `src/switch/Switch.tsx:129` name their fields through `aria-labelledby` in the same way.
+- **Related:** `plans/follow-ups/translucent-option-mark-color-on-active-row.md` also edits `src/dropdown/comboboxMultiSelectTypes.ts` and `src/dropdown/comboboxes.md`. The causes differ, but the two changes can conflict in those files.
 - **Recommendation:** C. One rule names every labelled native field. A is the smaller fix for this control alone.
 - **Action:** fix after merge, apply C, because the naming is older than the branch, and the rule reaches components outside its diff.

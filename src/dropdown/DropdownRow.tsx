@@ -5,7 +5,11 @@ import { Pressable, Text, View } from "../primitives/reactNative";
 
 import type { SharedUiTheme } from "../theme";
 
-import type { DropdownListEntry, DropdownRowSlot } from "./dropdownListTypes";
+import type {
+  DropdownListEntry,
+  DropdownRowSlot,
+  DropdownRowSlotState,
+} from "./dropdownListTypes";
 import { dropdownRowHighlight } from "./dropdownListStyles";
 import type { DropdownHighlightVariant } from "./dropdownListStyles";
 import type { DropdownRowStyles } from "./dropdownRowSizing";
@@ -64,7 +68,7 @@ export function DropdownRow({
     tone: entry.tone,
   });
   // The solid active fill carries the tone (a red/amber fill) under an inverted
-  // white label, so the tone accent text yields there — the accent would be
+  // `onSolid` label, so the tone accent text yields there — the accent would be
   // unreadable on the fill. Off the inverted row the accent colors the label.
   const toneLabel = highlight.invertText
     ? null
@@ -95,6 +99,11 @@ export function DropdownRow({
   // A resting icon is muted; on a highlighted or toned row it takes the color
   // of the label beside it, so it inverts on the solid fill.
   const Icon = entry.icon;
+  // A caller's slot renders against the same state as the label beside it.
+  const slotState: DropdownRowSlotState = {
+    color: highlight.contentColor,
+    inverted: highlight.invertText,
+  };
   const iconColor =
     highlight.labelStyle || danger || amber
       ? highlight.contentColor
@@ -146,7 +155,7 @@ export function DropdownRow({
       ) : null}
       {entry.leading ? (
         <View style={styles.leading}>
-          {renderRowSlot(entry.leading, highlight.contentColor)}
+          {renderRowSlot(entry.leading, slotState)}
         </View>
       ) : Icon ? (
         // The icon is decorative, so the row hides its slot itself: a caller's
@@ -167,7 +176,7 @@ export function DropdownRow({
       </View>
       {entry.right ? (
         <View style={styles.right}>
-          {renderRowSlot(entry.right, highlight.contentColor)}
+          {renderRowSlot(entry.right, slotState)}
         </View>
       ) : entry.rightText ? (
         <View style={styles.right}>
@@ -184,11 +193,15 @@ export function DropdownRow({
 }
 
 /**
- * Resolves a row slot against the row's content color. A plain node passes
- * through untouched (the caller owns its color); a render function receives the
- * color so its glyph tracks the active row's inversion. `ReactNode` excludes
- * functions, so the `typeof` check discriminates the union safely.
+ * Resolves a row slot against the row's state. A plain node passes through
+ * untouched (the caller owns its color); a render function receives the content
+ * color and the inversion, so its glyph tracks the active row's inversion.
+ * `ReactNode` excludes functions, so the `typeof` check discriminates the union
+ * safely.
  */
-function renderRowSlot(slot: DropdownRowSlot, color: string): ReactNode {
-  return typeof slot === "function" ? slot({ color }) : slot;
+function renderRowSlot(
+  slot: DropdownRowSlot,
+  state: DropdownRowSlotState,
+): ReactNode {
+  return typeof slot === "function" ? slot(state) : slot;
 }
