@@ -134,6 +134,14 @@ export type SharedUiTheme = {
    */
   focusOutline?: string;
   /**
+   * Color that a dialog, a sheet, or the native calendar lays over the page
+   * behind it, with its own opacity, for example `rgba(17, 17, 19, 0.6)`.
+   * Optional: unset, each overlay keeps its default backdrop, the
+   * accounting ink at about a third, or black at that opacity behind a native
+   * bottom sheet. Set it when that tint shows over the app's own surfaces.
+   */
+  scrim?: string;
+  /**
    * Which side of the light/dark divide this theme's palette sits on. Almost
    * no component should branch on it — colors flow through tokens — but the
    * few physical-metaphor sites (the white skeleton sheen, the switch knob's
@@ -150,6 +158,7 @@ export type SharedUiThemeOverrides = {
   radii?: Partial<SharedUiRadii>;
   focusIndicator?: FocusIndicator;
   focusOutline?: string;
+  scrim?: string;
   scheme?: SharedUiScheme;
 };
 
@@ -208,6 +217,7 @@ export function createSharedUiTheme(
   const colors = { ...base.colors, ...overrides.colors };
   const scheme = overrides.scheme ?? base.scheme;
   const focusOutline = overrides.focusOutline ?? base.focusOutline;
+  const scrim = overrides.scrim ?? base.scrim;
   return {
     colors,
     charts: resolveChartColors(
@@ -218,8 +228,9 @@ export function createSharedUiTheme(
     fonts: { ...base.fonts, ...overrides.fonts },
     radii: { ...base.radii, ...overrides.radii },
     focusIndicator: overrides.focusIndicator ?? base.focusIndicator,
-    // Unset, the key stays out, so the theme keeps the shape of the presets.
+    // Unset, a key stays out, so the theme keeps the shape of the presets.
     ...(focusOutline === undefined ? null : { focusOutline }),
+    ...(scrim === undefined ? null : { scrim }),
     scheme,
   };
 }

@@ -103,6 +103,12 @@ package boundary and links every other page.
   that cannot invert through tokens — today the switch knob, the skeleton sheen,
   the solid toast's hover wash, and the data grid's fixed pill colors.
 - Every documented contrast obligation applies to all four presets.
+- Every dialog, bottom sheet, and native calendar takes its backdrop from the
+  theme's `scrim` color. The key is optional: when it is unset, each overlay
+  keeps its default backdrop. The color carries its own opacity.
+- Decision: `scrim` is an optional theme key, not a required color token or a
+  prop of each frame. A required token breaks each consumer that builds a full
+  color set, and a prop misses the overlays that the library opens itself.
 - The library does not detect the OS color scheme; consumers own that wiring so
   the theme module stays free of platform imports.
 

@@ -30,6 +30,20 @@ Two token-level rules make dark mode work without per-component branching:
 `theme.scheme` (`"light" | "dark"`) is available for the rare physical-metaphor
 case, but components should read colors from tokens rather than branch on it.
 
+## Overlay backdrop
+
+`theme.scrim` is the color that a dialog, a bottom sheet, and the native
+calendar lay over the page. It is optional and carries its own opacity. Without
+it, a dialog lays the accounting ink at 36%, which tints a neutral page green.
+Give a neutral palette its own scrim:
+
+```tsx
+const neutralDark = createSharedUiTheme(
+  { scrim: "rgba(17, 17, 19, 0.6)" },
+  darkSharedUiTheme,
+);
+```
+
 ## Chart colors
 
 `theme.charts` carries the data-visualization scales used by `@firna/ui/chart`,
