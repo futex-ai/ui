@@ -44,6 +44,7 @@ import { useSharedUiTheme } from "../theme";
 
 import type { WebModalFrameProps } from "./types";
 import { WebModalHeaderControls } from "./WebModalHeaderControls";
+import { DEFAULT_MODAL_SCRIM } from "./webModalFrameStyles";
 import { webModalCanClose, webModalMaxWidth } from "./webModalModel";
 import type { WebModalCloseSource } from "./webModalModel";
 
@@ -204,7 +205,7 @@ function createNativeModalStyles(theme: SharedUiTheme) {
   const baseText = { fontFamily: theme.fonts.sans } as const;
   return StyleSheet.create({
     backdrop: {
-      backgroundColor: "rgba(20, 28, 22, 0.36)",
+      backgroundColor: theme.scrim ?? DEFAULT_MODAL_SCRIM,
       bottom: 0,
       left: 0,
       position: "absolute",

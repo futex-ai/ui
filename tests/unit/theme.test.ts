@@ -65,6 +65,13 @@ test("createSharedUiTheme accepts a base theme to extend", () => {
   assert.equal(derived.radii.md, base.radii.md);
 });
 
+test("a scrim is optional, and a derived theme keeps or replaces it", () => {
+  assert.equal("scrim" in defaultSharedUiTheme, false);
+  const base = createSharedUiTheme({ scrim: "rgba(17, 17, 19, 0.6)" });
+  assert.equal(createSharedUiTheme({}, base).scrim, "rgba(17, 17, 19, 0.6)");
+  assert.equal(createSharedUiTheme({ scrim: "#000" }, base).scrim, "#000");
+});
+
 test("focus ring uses the active shared theme primary color", () => {
   const source = readFileSync(
     new URL("../../src/focusRing.ts", import.meta.url),

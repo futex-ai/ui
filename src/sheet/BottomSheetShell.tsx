@@ -134,11 +134,17 @@ export function BottomSheetShell({
         accessible={false}
         appearsOnIndex={0}
         disappearsOnIndex={-1}
-        opacity={0.36}
+        // The theme's scrim carries its own opacity.
+        opacity={theme.scrim === undefined ? 0.36 : 1}
         pressBehavior={dismissible ? "close" : "none"}
+        style={
+          theme.scrim === undefined
+            ? props.style
+            : [props.style, { backgroundColor: theme.scrim }]
+        }
       />
     ),
-    [dismissible],
+    [dismissible, theme.scrim],
   );
 
   return (

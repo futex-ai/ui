@@ -15,7 +15,8 @@
  *   draws none.
  * - `BottomSheetBackdrop` is an accessible button named "Bottom sheet
  *   backdrop", and it draws its `children`
- *   (`bottomSheetBackdrop/constants.js:8-11`).
+ *   (`bottomSheetBackdrop/constants.js:8-11`). Its box takes the caller's
+ *   `style` and the `opacity` that gorhom reaches when the sheet is open.
  * - `ref.close()` records the request in {@link sheetCloseRequests} and runs
  *   `onClose` at once, where gorhom first animates the sheet down.
  */
@@ -107,7 +108,13 @@ export function BottomSheetBackdrop({
   accessibilityRole = "button",
   accessible = true,
   children,
-}: NullableAccessibilityProps & { children?: ReactNode }) {
+  opacity,
+  style,
+}: NullableAccessibilityProps & {
+  children?: ReactNode;
+  opacity?: number;
+  style?: HostProps["style"];
+}) {
   return createElement(
     View,
     {
@@ -115,6 +122,7 @@ export function BottomSheetBackdrop({
       accessibilityLabel: accessibilityLabel ?? undefined,
       accessibilityRole: accessibilityRole ?? undefined,
       accessible: accessible ?? undefined,
+      style: [style, { opacity }],
     },
     children,
   );

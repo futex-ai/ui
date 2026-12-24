@@ -91,7 +91,10 @@ function CalendarSheet({
 function createSheetStyles(theme: SharedUiTheme) {
   const baseText = { fontFamily: theme.fonts.sans } as const;
   return StyleSheet.create({
-    backdrop: { backgroundColor: "rgba(20, 24, 20, 0.35)", flex: 1 },
+    backdrop: {
+      backgroundColor: theme.scrim ?? "rgba(20, 24, 20, 0.35)",
+      flex: 1,
+    },
     bar: {
       alignItems: "center",
       borderBottomColor: theme.colors.border,

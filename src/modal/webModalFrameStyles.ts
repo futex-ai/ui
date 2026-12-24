@@ -4,13 +4,16 @@ import type { SharedUiTheme } from "../theme";
 
 import { WEB_MODAL_LAYERS } from "./modalLayers";
 
+/** The backdrop of a dialog whose theme sets no `scrim`. */
+export const DEFAULT_MODAL_SCRIM = "rgba(20, 28, 22, 0.36)";
+
 const fixedPosition = "fixed" as unknown as "absolute";
 
 export function createWebModalFrameStyles(theme: SharedUiTheme) {
   const baseText = { fontFamily: theme.fonts.sans } as const;
   return StyleSheet.create({
     backdrop: {
-      backgroundColor: "rgba(20, 28, 22, 0.36)",
+      backgroundColor: theme.scrim ?? DEFAULT_MODAL_SCRIM,
       bottom: 0,
       left: 0,
       position: "absolute",
