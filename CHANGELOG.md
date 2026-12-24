@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.5.0](https://github.com/futex-ai/ui/compare/v5.4.0...v5.5.0) (2026-12-24)
+
+
+### Features
+
+* **theme:** let a theme color the backdrop of dialogs and sheets ([#198](https://github.com/futex-ai/ui/issues/198)) ([fa3c7a8](https://github.com/futex-ai/ui/commit/fa3c7a8be6e434a39d88e75a1f9dc02d4c277c7a))
+
 ## [5.4.0](https://github.com/futex-ai/ui/compare/v5.3.0...v5.4.0) (2026-12-19)
 
 ### Features
