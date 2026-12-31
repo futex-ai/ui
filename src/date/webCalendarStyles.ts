@@ -2,27 +2,71 @@
 import { StyleSheet } from "../primitives/reactNative";
 
 import type { SharedUiTheme } from "../theme";
+import { TOUCH_TARGET_SIZE } from "../touchSurface";
 
-export function createWebCalendarStyles(theme: SharedUiTheme) {
+/**
+ * How the calendar takes its width:
+ * - `compact`: fixed 34px day cells, for the web popover.
+ * - `fill`: seven equal columns over the width of the container, with 44px
+ *   rows and larger text, for the native sheet.
+ */
+export type CalendarLayout = "compact" | "fill";
+
+const layoutMetrics = {
+  compact: {
+    cell: { height: 34, width: 34 },
+    cellSlot: {},
+    dayFontSize: 13,
+    navSize: 26,
+    titleFontSize: 14,
+    weekday: { fontSize: 10, width: 34 },
+    yearCell: { height: 38, width: 72 },
+    // Fixed to the day grid's intrinsic width (7 × 34) so the three 72px cells
+    // are evenly spaced in any container, not only inside the web popover whose
+    // 280px frame happens to give `space-between` room.
+    yearGrid: { width: 238 },
+  },
+  fill: {
+    cell: { height: TOUCH_TARGET_SIZE },
+    cellSlot: { flex: 1 },
+    dayFontSize: 16,
+    navSize: 36,
+    titleFontSize: 17,
+    weekday: { flex: 1, fontSize: 12 },
+    yearCell: { flex: 1, height: 48 },
+    yearGrid: {},
+  },
+} as const;
+
+export function createWebCalendarStyles(
+  theme: SharedUiTheme,
+  layout: CalendarLayout = "compact",
+) {
+  const metrics = layoutMetrics[layout];
   const baseText = { fontFamily: theme.fonts.sans } as const;
   return StyleSheet.create({
     cell: {
+      ...metrics.cell,
       alignItems: "center",
-      height: 34,
       justifyContent: "center",
-      width: 34,
     },
     cellHover: {
       backgroundColor: theme.colors.soft,
       borderRadius: theme.radii.md,
     },
+    // The column of a day. The button inside stretches to its width.
+    cellSlot: metrics.cellSlot,
     cellMuted: { color: theme.colors.faint },
     cellRadius: { borderRadius: theme.radii.md },
     cellSelected: {
       backgroundColor: theme.colors.primary,
       borderRadius: theme.radii.md,
     },
-    cellText: { ...baseText, color: theme.colors.ink, fontSize: 13 },
+    cellText: {
+      ...baseText,
+      color: theme.colors.ink,
+      fontSize: metrics.dayFontSize,
+    },
     cellTextSelected: { color: theme.colors.onSolid, fontWeight: "700" },
     cellToday: {
       borderColor: theme.colors.primary,
@@ -30,13 +74,12 @@ export function createWebCalendarStyles(theme: SharedUiTheme) {
       borderWidth: 1,
     },
     dow: {
-      // 10px weekday headers need a darker token to clear 4.5:1 (WCAG 2.1 1.4.3).
+      // The small weekday headers need a darker token to clear 4.5:1 (WCAG 2.1 1.4.3).
       ...baseText,
+      ...metrics.weekday,
       color: theme.colors.ink2,
-      fontSize: 10,
       fontWeight: "700",
       textAlign: "center",
-      width: 34,
     },
     dowRow: {
       flexDirection: "row",
@@ -64,9 +107,9 @@ export function createWebCalendarStyles(theme: SharedUiTheme) {
       borderColor: theme.colors.controlBorder,
       borderRadius: theme.radii.sm,
       borderWidth: 1,
-      height: 26,
+      height: metrics.navSize,
       justifyContent: "center",
-      width: 26,
+      width: metrics.navSize,
     },
     // DropdownPortal supplies the first 6px of inset plus the surface chrome.
     // The body shrinks with a clamped surface so its month scroller takes over.
@@ -74,7 +117,7 @@ export function createWebCalendarStyles(theme: SharedUiTheme) {
     title: {
       ...baseText,
       color: theme.colors.ink,
-      fontSize: 14,
+      fontSize: metrics.titleFontSize,
       fontWeight: "700",
     },
     titleButton: {
@@ -87,26 +130,24 @@ export function createWebCalendarStyles(theme: SharedUiTheme) {
     titleButtonHover: { backgroundColor: theme.colors.soft },
     week: { flexDirection: "row", justifyContent: "space-between" },
     yearCell: {
+      ...metrics.yearCell,
       alignItems: "center",
       borderRadius: theme.radii.md,
-      height: 38,
       justifyContent: "center",
-      width: 72,
     },
     yearCellHover: { backgroundColor: theme.colors.soft },
     yearCellSelected: { backgroundColor: theme.colors.primary },
-    // Fixed to the day grid's intrinsic width (7 × 34) so the three 72px cells
-    // are evenly spaced on both platforms — not only inside the web popover whose
-    // 280px frame happens to give `space-between` room. The native sheet sizes
-    // the calendar to its widest child, so without this the cells would butt
-    // together when the day grid is unmounted.
-    yearGrid: { marginTop: 4, width: 238 },
+    yearGrid: { ...metrics.yearGrid, marginTop: 4 },
     yearRow: {
       flexDirection: "row",
       justifyContent: "space-between",
       marginBottom: 8,
     },
-    yearText: { ...baseText, color: theme.colors.ink, fontSize: 13 },
+    yearText: {
+      ...baseText,
+      color: theme.colors.ink,
+      fontSize: metrics.dayFontSize,
+    },
     yearTextSelected: { color: theme.colors.onSolid, fontWeight: "700" },
   });
 }

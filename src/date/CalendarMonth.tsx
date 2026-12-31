@@ -42,6 +42,7 @@ import {
 import { buildMonthGrid, DayCell } from "./monthGrid";
 import { DateBounds, PressableHoverState } from "./types";
 import {
+  type CalendarLayout,
   createWebCalendarStyles,
   WebCalendarStyles,
 } from "./webCalendarStyles";
@@ -77,6 +78,11 @@ export type CalendarMonthProps = DateBounds & {
    * to the theme's `focusIndicator`.
    */
   focusIndicator?: FocusIndicator;
+  /**
+   * `compact` (default) keeps fixed 34px day cells. `fill` shares the width of
+   * the container between the seven columns, with 44px rows and larger text.
+   */
+  layout?: CalendarLayout;
   /** Test identifier forwarded to the root element (`data-testid` on web). */
   testID?: string;
 };
@@ -88,10 +94,14 @@ export function CalendarMonth({
   max,
   onSelect,
   focusIndicator,
+  layout = "compact",
   testID,
 }: CalendarMonthProps) {
   const theme = useSharedUiTheme();
-  const s = useMemo(() => createWebCalendarStyles(theme), [theme]);
+  const s = useMemo(
+    () => createWebCalendarStyles(theme, layout),
+    [theme, layout],
+  );
   const base = parseIso(value) ??
     parseIso(today) ?? { year: 2026, month: 1, day: 1 };
   const [view, setView] = useState({ year: base.year, month: base.month });
@@ -661,8 +671,9 @@ function DayButton({
       </Text>
     </Pressable>
   );
-  if (!cellProps) {
-    return button;
-  }
-  return <View {...cellProps}>{button}</View>;
+  return (
+    <View {...cellProps} style={styles.cellSlot}>
+      {button}
+    </View>
+  );
 }

@@ -12,7 +12,8 @@ and a `variant` prop chooses which picker that is.
     [Web placement](#web-placement)) — and the trigger is an editable text
     input (type **or** pick).
   - **Native** presents the same calendar in a bottom-sheet modal with Cancel /
-    Done (tap to pick).
+    Done (tap to pick). The calendar fills the width of the sheet up to 480px,
+    with 44px day rows.
 - **`variant="wheel"`** — an iOS-style spinning **day / month / year** wheel in a
   bottom sheet, built from our theme (not the OS picker). The trigger is a
   tap-to-open target on every platform (typing a date doesn't pair with a
@@ -43,7 +44,9 @@ shared `CalendarMonth` itself and the wheel variant renders our own
 - **`DateRangeField`** — start–end range built from two independent
   `DateInput`s, with ordering validation.
 - **`CalendarMonth`** — the shared, theme-driven month grid (header nav,
-  Monday-first weekday row, labelled day buttons). Every month renders six
+  Monday-first weekday row, labelled day buttons). `layout="compact"` (default)
+  keeps fixed 34px day cells. `layout="fill"` shares the width of the container
+  between the seven columns, with 44px rows. Every month renders six
   weeks, padded with the adjacent months' muted days, so the calendar keeps one
   size while paging — in the web popover and the native sheet alike. Clicking
   the month/year title swaps the grid for a year picker — a paged 3×4 grid of
@@ -159,7 +162,7 @@ with `labelInfoIcon` and the button's accessible name with `labelInfoLabel`
   chrome (title/close header and Cancel/Done footer) for web and native.
 - `DatePickerOverlay.web.tsx` — web overlay: portaled, anchored calendar popover
   (whose month scrolls when the popover is clamped) or the shared wheel sheet.
-- `DatePickerOverlay.tsx` — native overlay: compact calendar sheet or the shared
+- `DatePickerOverlay.tsx` — native overlay: full-width calendar sheet or the shared
   wheel sheet, selected by `variant`.
 - `dateFieldStyles.ts` / `webCalendarStyles.ts` / `wheelPickerStyles.ts` —
   `createXStyles(theme)` factories for the triggers, the calendar, and the wheel.

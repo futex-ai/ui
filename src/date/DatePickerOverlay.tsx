@@ -1,8 +1,9 @@
 /**
  * Native single-date picker (the default file `tsc` resolves and bundlers use on
  * iOS/Android). Presents the picker in a bottom sheet with Cancel/Done, so a tap
- * or spin stages a draft and Done commits it. The calendar keeps its compact
- * native sheet, while the wheel uses the shared cross-platform modal frame.
+ * or spin stages a draft and Done commits it. The calendar fills the
+ * width of its own sheet, while the wheel uses the shared cross-platform modal
+ * frame.
  *
  * Unlike the accounting source — which delegated to the OS picker via
  * `@react-native-community/datetimepicker` — this library has no native picker
@@ -76,6 +77,7 @@ function CalendarSheet({
         </View>
         <View style={styles.calendar}>
           <CalendarMonth
+            layout="fill"
             max={max}
             min={min}
             onSelect={setDraft}
@@ -107,7 +109,8 @@ function createSheetStyles(theme: SharedUiTheme) {
     },
     barButton: { ...baseText, color: theme.colors.primaryDeep, fontSize: 16 },
     barDone: { fontWeight: "700" },
-    calendar: { alignSelf: "center" },
+    // A tablet sheet is far wider than a month needs, so the grid stops growing.
+    calendar: { alignSelf: "center", maxWidth: 480, width: "100%" },
     sheet: {
       backgroundColor: theme.colors.surface,
       borderTopLeftRadius: theme.radii.xxl,
